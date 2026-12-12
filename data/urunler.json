@@ -39,22 +39,6 @@
     "eklenme": "2026-01-01"
   },
   {
-    "id": "5",
-    "cat": "beyaz",
-    "icon": "refrigerator",
-    "color": "#5ac8fa",
-    "title": "Arçelik No-Frost Buzdolabı",
-    "cond": "İyi",
-    "price": 11200,
-    "warranty": "1 yıl garanti",
-    "ozellikler": [],
-    "aciklama": "",
-    "resimler": [],
-    "satildi": false,
-    "gizli": false,
-    "eklenme": "2026-01-01"
-  },
-  {
     "id": "6",
     "cat": "guvenlik",
     "icon": "cctv",
