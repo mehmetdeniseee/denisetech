@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mehmetdeniseee.github.io/denisetech/sitemap.xml

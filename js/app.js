@@ -461,7 +461,7 @@
     $("#page").innerHTML = pages[route.id]();
     $("#page").style.animation = "none"; void $("#page").offsetWidth; $("#page").style.animation = "";
     $("#smallTitle").textContent = route.title;
-    document.title = `${route.id === "home" ? "" : route.title + " · "}${SITE.name}`;
+    document.title = route.id === "home" ? "DeniseTech Bilişim Hizmetleri | Yerinde 7/24 Teknik Servis" : `${route.title} · ${SITE.name}`;
     document.querySelectorAll("[data-route]").forEach((b) => b.classList.toggle("active", b.dataset.route === route.id || (b.dataset.route === "daha" && !!route.more)));
     window.scrollTo({ top: 0 });
     bindSearch();
