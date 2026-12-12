@@ -11,7 +11,10 @@ const { SITE, SEO } = ctx.window;
 const ROUTE_IDS = [...fs.readFileSync("js/app.js", "utf8").matchAll(/\{ id: "([a-z-]+)", title:/g)].map((m) => m[1]);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const MARK = /<!--ON-->[\s\S]*?<!--\/ON-->/;
-const template = fs.readFileSync("index.html", "utf8").replace(MARK, "<!--ON--><!--/ON-->");
+// CSS/JS değişince telefonlar eski dosyayı önbellekten göstermesin: adrese içerik sürümü ekle (?v=...)
+const ver = (f) => require("crypto").createHash("md5").update(fs.readFileSync(f)).digest("hex").slice(0, 8);
+const template = fs.readFileSync("index.html", "utf8").replace(MARK, "<!--ON--><!--/ON-->")
+  .replace(/(href|src)="((?:css|js)\/[\w.-]+\.(?:css|js))(?:\?v=\w+)?"/g, (m, attr, f) => `${attr}="${f}?v=${ver(f)}"`);
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json", ".xml": "application/xml" };
 const server = http.createServer((req, res) => {
