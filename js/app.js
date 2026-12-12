@@ -557,8 +557,14 @@
       if (l && el) data[l.textContent.trim()] = el.value || "-";
     });
     data["Gönderim zamanı"] = new Date().toLocaleString("tr-TR");
+    let url = `https://formsubmit.co/ajax/${SITE.formEmail}`;
+    if (SITE.web3formsKey) {
+      url = "https://api.web3forms.com/submit";
+      data.access_key = SITE.web3formsKey; data.subject = data._subject; data.from_name = "DeniseTech Web Sitesi";
+      delete data._subject; delete data._template; delete data._captcha;
+    }
     try {
-      const r = await fetch(`https://formsubmit.co/ajax/${SITE.formEmail}`, {
+      const r = await fetch(url, {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data),
       });
       const j = await r.json().catch(() => ({}));

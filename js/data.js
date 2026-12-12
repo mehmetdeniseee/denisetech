@@ -6,6 +6,7 @@ window.SITE = {
   whatsapp: "905444781799",
   email: "mehmetdeniseee@gmail.com",
   formEmail: "mehmetdeniseee@gmail.com", // formlar bu adrese e-posta olarak gelir (FormSubmit)
+  web3formsKey: "", // Web3Forms erişim anahtarı girilirse formlar onunla gönderilir
   address: "Örnek Mah. Teknik Sok. No:1, İstanbul",
   hours: [["Yerinde servis", "7/24 açık"], ["Atölye (Pzt – Cmt)", "09:00 – 19:00"], ["Acil arıza hattı", "7/24"]],
 };
