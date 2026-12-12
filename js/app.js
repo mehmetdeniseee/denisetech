@@ -91,7 +91,7 @@
     home: () => `
       <div class="home-head">
         <img class="home-logo" src="img/logo.svg" alt="DeniseTech logo" width="64" height="64">
-        <div><h1 class="large-title">Denise<span class="accent">Tech</span></h1><p class="home-tag">Bilişim Hizmetleri</p></div>
+        <div><h1 class="large-title"><span class="w3d">Denise</span><span class="accent">Tech</span></h1><p class="home-tag">Bilişim Hizmetleri</p></div>
         <div class="head-actions">
           <button class="round-btn" data-action="prefs" aria-label="Görünüm: mobil / masaüstü">${icon(viewIcon())}</button>
           <button class="round-btn" data-action="prefs" aria-label="Tema: açık / koyu">${icon(themeIcon())}</button>
@@ -99,14 +99,14 @@
       </div>
       <p class="subtitle">Makina, otomasyon, 3D modelleme & baskı, bilgi işlem, güvenlik, yangın sistemleri ve özel direksiyon eğitimi. Yerinde 7/24 servis, adreste müdahale.</p>
       <div class="quick">
-        <button data-go="servis"><span class="ico" style="background:#ff9500">${icon("wrench")}</span>Arıza Bildir</button>
-        <button data-go="endustri"><span class="ico" style="background:#636366">${icon("cog")}</span>Makina & PLC</button>
-        <button data-go="endustri" data-anchor="3D Baskı"><span class="ico" style="background:#30b0c7">${icon("printer")}</span>3D Baskı</button>
-        <button data-action="survey" data-pkg="Kamera"><span class="ico" style="background:#ff3b30">${icon("cctv")}</span>Kamera</button>
-        <button data-action="survey" data-pkg="Yangın Algılama"><span class="ico" style="background:#ff6a00">${icon("flame")}</span>Yangın</button>
-        <button data-go="direksiyon"><span class="ico" style="background:#ff2d55">${icon("steering-wheel")}</span>Direksiyon Eğitimi</button>
-        <button data-go="ikinci-el"><span class="ico" style="background:#34c759">${icon("recycle")}</span>2. El</button>
-        <button data-action="whatsapp"><span class="ico" style="background:#25d366">${icon("message-circle")}</span>WhatsApp</button>
+        <button data-go="servis"><span class="ico" style="background:#ff9500">${icon("wrench")}</span><b class="ql">Arıza Bildir</b></button>
+        <button data-go="endustri"><span class="ico" style="background:#636366">${icon("cog")}</span><b class="ql">Makina & PLC</b></button>
+        <button data-go="endustri" data-anchor="3D Baskı"><span class="ico" style="background:#30b0c7">${icon("printer")}</span><b class="ql">3D Baskı</b></button>
+        <button data-action="survey" data-pkg="Kamera"><span class="ico" style="background:#ff3b30">${icon("cctv")}</span><b class="ql">Kamera</b></button>
+        <button data-action="survey" data-pkg="Yangın Algılama"><span class="ico" style="background:#ff6a00">${icon("flame")}</span><b class="ql">Yangın</b></button>
+        <button data-go="direksiyon"><span class="ico" style="background:#ff2d55">${icon("steering-wheel")}</span><b class="ql">Direksiyon Eğitimi</b></button>
+        <button data-go="ikinci-el"><span class="ico" style="background:#34c759">${icon("recycle")}</span><b class="ql">2. El</b></button>
+        <button data-action="whatsapp"><span class="ico" style="background:#25d366">${icon("message-circle")}</span><b class="ql">WhatsApp</b></button>
       </div>
       <section class="hero mt">
         <div class="hero-art">${icon("wrench")}</div>
