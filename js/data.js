@@ -8,7 +8,7 @@ window.SITE = {
   formEmail: "mehmetdeniseee@gmail.com", // formlar bu adrese e-posta olarak gelir (FormSubmit)
   web3formsKey: "bd888afd-db2f-4c2c-8fae-bc44bb2eaf72", // Web3Forms erişim anahtarı girilirse formlar onunla gönderilir
   address: "Örnek Mah. Teknik Sok. No:1, İstanbul",
-  hours: [["Yerinde servis", "7/24 açık"], ["Atölye (Pzt – Cmt)", "09:00 – 19:00"], ["Acil arıza hattı", "7/24"]],
+  hours: [["Normal çalışma (her gün)", "08:00 – 20:00"], ["Acil servis", "7/24"]],
 };
 
 window.SERVICE_CATEGORIES = [
