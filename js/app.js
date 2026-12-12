@@ -285,13 +285,13 @@
       </section>
 
       <h2 class="section-title">Paketler</h2>
-      <div class="pkgs">${SECURITY_PACKAGES.map((p) => `
+      <div class="pkgs">${(window.SECURITY_PACKAGES || []).filter((p) => !p.gizli).map((p) => `
         <div class="card pkg ${p.featured ? "featured" : ""}">
-          ${p.featured ? `<span class="badge blue tag">En çok tercih edilen</span>` : ""}
-          <h3>${p.title}</h3>
-          <div class="price">${p.price}</div>
-          <ul>${p.items.map((i) => `<li>${icon("check")}<span>${i}</span></li>`).join("")}</ul>
-          <button class="btn ${p.featured ? "" : "tinted"} block" data-action="survey" data-pkg="${p.title}">Teklif Al</button>
+          ${p.featured ? `<span class="badge blue tag">${esc(p.etiket || "En çok tercih edilen")}</span>` : ""}
+          <h3>${esc(p.title)}</h3>
+          <div class="price">${esc(p.price || "")}</div>
+          <ul>${(p.items || []).map((i) => `<li>${icon("check")}<span>${esc(i)}</span></li>`).join("")}</ul>
+          <button class="btn ${p.featured ? "" : "tinted"} block" data-action="survey" data-pkg="${esc(p.title)}">Teklif Al</button>
         </div>`).join("")}
       </div>
 
@@ -406,6 +406,14 @@
   const pColor = (p) => p.color || CAT_COLOR[p.cat] || "#8e8e93";
   const price = (p) => (Number(p.price) ? tl(Number(p.price)) : "Fiyat sorunuz");
   const visibleProducts = () => (window.PRODUCTS || []).filter((p) => !p.gizli).sort((a, b) => (a.satildi ? 1 : 0) - (b.satildi ? 1 : 0));
+  // Güvenlik paketleri: data/paketler.json (yönetim sayfasından düzenlenir)
+  fetch("data/paketler.json?t=" + Date.now(), { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((list) => {
+      if (!Array.isArray(list)) return;
+      window.SECURITY_PACKAGES = list;
+      if (currentId() === "guvenlik") { const y = scrollY; render(); window.scrollTo(0, y); }
+    }).catch(() => {});
   fetch("data/urunler.json?t=" + Date.now(), { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
     .then((list) => {

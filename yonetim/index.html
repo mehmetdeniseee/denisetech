@@ -65,12 +65,26 @@
         <a class="back-link" href="ikinci-el/"><span data-icon="chevron-left"></span> 2. El sayfası</a>
         <button type="button" class="pill" id="b-cikis"><span data-icon="log-out"></span> Çıkış</button>
       </div>
-      <div class="title-row">
-        <h1 class="large-title">2. El Cihazlar</h1>
-        <button type="button" class="btn" id="b-yeni"><span data-icon="plus"></span> Yeni Cihaz</button>
+      <h1 class="large-title">Yönetim</h1>
+      <div class="segment admin-seg" id="sekmeler">
+        <button type="button" data-sekme="cihaz" class="on">2. El Cihazlar</button>
+        <button type="button" data-sekme="paket">Güvenlik Paketleri</button>
       </div>
-      <p class="subtitle" id="liste-bilgi">Yükleniyor…</p>
-      <div class="admin-list" id="liste"></div>
+      <div id="sekme-cihaz">
+        <div class="title-row">
+          <p class="subtitle" id="liste-bilgi">Yükleniyor…</p>
+          <button type="button" class="btn" id="b-yeni"><span data-icon="plus"></span> Yeni Cihaz</button>
+        </div>
+        <div class="admin-list" id="liste"></div>
+      </div>
+      <div id="sekme-paket" hidden>
+        <div class="title-row">
+          <p class="subtitle" id="paket-bilgi">Yükleniyor…</p>
+          <button type="button" class="btn" id="b-yeni-paket"><span data-icon="plus"></span> Yeni Paket</button>
+        </div>
+        <p class="form-foot">Sıra, sitedeki sıradır; ▲▼ ile değiştirin. Pakete dokunarak fiyat ve maddeleri düzenleyin.</p>
+        <div class="admin-list" id="paket-liste"></div>
+      </div>
       <div class="list mt">
         <button type="button" class="row has-ico" id="b-yenile"><span class="ico" style="background:#007aff"><span data-icon="refresh-cw"></span></span><span class="grow">Listeyi yenile</span></button>
         <button type="button" class="row has-ico" id="b-anahtar-sil"><span class="ico" style="background:#8e8e93"><span data-icon="key-round"></span></span><span class="grow">Bu cihazın GitHub anahtarını sil<small>Başka bir anahtar girmek için</small></span></button>
@@ -121,6 +135,29 @@
 
         <button class="btn block mt" id="b-kaydet"><span data-icon="check"></span> Kaydet ve Yayınla</button>
         <button type="button" class="btn danger block mt" id="b-sil" hidden><span data-icon="trash-2"></span> Cihazı Sil</button>
+        <p class="form-foot">Kaydettikten sonra değişikliğin sitede görünmesi 1–2 dakika sürebilir.</p>
+      </form>
+    </section>
+    <!-- 5. Paket formu -->
+    <section id="v-paket" class="admin-view" hidden>
+      <button type="button" class="back-link" id="b-paket-geri"><span data-icon="chevron-left"></span> Paketler</button>
+      <h1 class="large-title" id="paket-baslik">Yeni Paket</h1>
+      <form id="f-paket" class="form" autocomplete="off">
+        <div class="list">
+          <div class="field"><label for="p-ad">Paket adı *</label><input id="p-ad" required placeholder="Örn. Ev Başlangıç"></div>
+          <div class="field"><label for="p-fiyat">Fiyat</label><input id="p-fiyat" placeholder="Örn. ₺8.900'den · Keşfe göre"></div>
+        </div>
+        <p class="form-foot">Fiyat yazdığınız gibi görünür (ör. “₺8.900'den”, “₺12.500”, “Keşfe göre”).</p>
+        <p class="group-label">Paket içeriği <span class="normal">(her satıra bir madde)</span></p>
+        <div class="list"><div class="field area"><textarea id="p-maddeler" rows="6" placeholder="4 adet 2MP Full HD kamera&#10;4 kanal kayıt cihazı + 1 TB&#10;Ücretsiz montaj" aria-label="Paket içeriği"></textarea></div></div>
+        <p class="group-label">Görünüm</p>
+        <div class="list">
+          <label class="row toggle-row"><span class="grow">Öne çıkar<small>Mavi çerçeve ve etiketle vurgulanır</small></span><input type="checkbox" id="p-one" class="switch"></label>
+          <div class="field" id="p-etiket-alan"><label for="p-etiket">Etiket</label><input id="p-etiket" placeholder="En çok tercih edilen"></div>
+          <label class="row toggle-row"><span class="grow">Sitede gizle<small>Sadece burada görünür</small></span><input type="checkbox" id="p-gizli" class="switch"></label>
+        </div>
+        <button class="btn block mt"><span data-icon="check"></span> Kaydet ve Yayınla</button>
+        <button type="button" class="btn danger block mt" id="b-paket-sil" hidden><span data-icon="trash-2"></span> Paketi Sil</button>
         <p class="form-foot">Kaydettikten sonra değişikliğin sitede görünmesi 1–2 dakika sürebilir.</p>
       </form>
     </section>

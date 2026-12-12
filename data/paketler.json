@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ev",
+    "title": "Ev Başlangıç",
+    "price": "₺8.900'den",
+    "featured": false,
+    "etiket": "",
+    "items": [
+      "4 adet 2MP Full HD kamera",
+      "4 kanal kayıt cihazı + 1 TB",
+      "Telefondan canlı izleme",
+      "Ücretsiz montaj & kablolama"
+    ],
+    "gizli": false
+  },
+  {
+    "id": "isyeri",
+    "title": "İşyeri Pro",
+    "price": "₺17.500'den",
+    "featured": true,
+    "etiket": "En çok tercih edilen",
+    "items": [
+      "8 adet 4MP gece görüşlü kamera",
+      "8 kanal NVR + 2 TB",
+      "Hareket algılama bildirimi",
+      "2 yıl bakım garantisi"
+    ],
+    "gizli": false
+  },
+  {
+    "id": "alarm",
+    "title": "Akıllı Alarm",
+    "price": "₺6.750'den",
+    "featured": false,
+    "etiket": "",
+    "items": [
+      "Kablosuz alarm paneli + siren",
+      "3 hareket, 2 kapı sensörü",
+      "Mobil uygulama ile kurma",
+      "İsteğe bağlı izleme merkezi"
+    ],
+    "gizli": false
+  },
+  {
+    "id": "yangin",
+    "title": "Yangın Algılama",
+    "price": "Keşfe göre",
+    "featured": false,
+    "etiket": "",
+    "items": [
+      "Adresli / konvansiyonel yangın paneli",
+      "Duman, ısı ve gaz dedektörleri",
+      "Yangın ihbar butonu ve flaşörlü siren",
+      "Periyodik test, bakım ve raporlama"
+    ],
+    "gizli": false
+  }
+]

@@ -64,3 +64,16 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 .toast { bottom: calc(24px + var(--safe-b)); }
 .btn[hidden], .admin-view[hidden] { display: none !important; }
+
+/* Sekmeler ve paketler */
+.admin-seg { margin: 6px 0 14px; background: rgba(0,0,0,.08); }
+.admin-seg button { color: var(--on-wall); }
+.admin-seg button.on { color: var(--text); }
+#sekme-cihaz[hidden], #sekme-paket[hidden], #p-etiket-alan[hidden] { display: none; }
+.title-row .subtitle { margin: 0; }
+#sekme-cihaz .title-row, #sekme-paket .title-row { margin-bottom: 12px; }
+.pkg-item { padding: 8px 14px 8px 8px; cursor: default; }
+.pkg-ac { border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 6px 0; }
+.sira { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.sira button { width: 34px; height: 30px; border: 0; border-radius: 8px; background: var(--bg-3); color: var(--text); font-size: 12px; cursor: pointer; }
+.sira button:disabled { opacity: .3; cursor: default; }

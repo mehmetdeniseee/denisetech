@@ -56,7 +56,7 @@
     document.querySelectorAll("[data-icon]").forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
     if (store.get(K_OTURUM, true) !== "1") return goster("v-sifre");
     if (!store.get(K_ANAHTAR)) return goster("v-anahtar");
-    goster("v-liste"); yukle();
+    goster("v-liste"); yukle(); paketYukle();
   }
 
   $("#f-sifre").addEventListener("submit", async (e) => {
@@ -85,7 +85,7 @@
     if (!confirm("Bu cihazdaki GitHub anahtarı silinsin mi? Tekrar kayıt yapmak için yeni anahtar girmeniz gerekir.")) return;
     store.del(K_ANAHTAR); goster("v-anahtar");
   });
-  $("#b-yenile").addEventListener("click", () => yukle());
+  $("#b-yenile").addEventListener("click", () => { yukle(); paketYukle(); });
 
   async function yukle() {
     $("#liste-bilgi").textContent = "Yükleniyor…";
@@ -254,6 +254,87 @@
       for (const y of ((u && u.resimler) || [])) await dosyaSil(y);
       busy(); toast("Silindi"); listele(); goster("v-liste");
     } catch (err) { busy(); alert("Silinemedi. " + hataMetni(err)); }
+  });
+
+  // ---------- Güvenlik paketleri ----------
+  const PDOSYA = "data/paketler.json";
+  let paketler = [], pSha = null, pDuz = null;
+  $("#sekmeler").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-sekme]"); if (!b) return;
+    document.querySelectorAll("#sekmeler button").forEach((x) => x.classList.toggle("on", x === b));
+    $("#sekme-cihaz").hidden = b.dataset.sekme !== "cihaz";
+    $("#sekme-paket").hidden = b.dataset.sekme !== "paket";
+  });
+  async function paketYukle() {
+    $("#paket-bilgi").textContent = "Yükleniyor…";
+    try { const j = await gh(PDOSYA); pSha = j.sha; paketler = JSON.parse(b64Oku(j.content)); if (!Array.isArray(paketler)) paketler = []; }
+    catch (e) { if (e.status === 404) { paketler = []; pSha = null; } else { $("#paket-bilgi").textContent = hataMetni(e); return; } }
+    paketListele();
+  }
+  function paketListele() {
+    $("#paket-bilgi").textContent = `${paketler.length} paket · ${paketler.filter((p) => !p.gizli).length} sitede`;
+    $("#paket-liste").innerHTML = paketler.length ? paketler.map((p, i) => `
+      <div class="card admin-item pkg-item">
+        <span class="sira">
+          <button type="button" data-p="yukari" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Yukarı taşı">▲</button>
+          <button type="button" data-p="asagi" data-i="${i}" ${i === paketler.length - 1 ? "disabled" : ""} aria-label="Aşağı taşı">▼</button>
+        </span>
+        <button type="button" class="ai-info pkg-ac" data-p="ac" data-i="${i}"><b>${esc(p.title)}</b>
+          <small>${esc(p.price || "Fiyat yok")} · ${(p.items || []).length} madde</small>
+          <span class="ai-tags">${p.featured ? `<i class="t live">${esc(p.etiket || "Öne çıkan")}</i>` : ""}${p.gizli ? `<i class="t hid">${icon("eye-off")} Gizli</i>` : ""}</span></button>
+        <span class="chev">${icon("pencil")}</span>
+      </div>`).join("") : `<div class="card pad"><p class="muted" style="margin:0">Henüz paket yok.</p></div>`;
+  }
+  async function paketYaz(mesaj, yeni) {
+    const govde = { message: mesaj, content: b64Yaz(JSON.stringify(yeni, null, 2) + "\n"), branch: BRANCH };
+    if (pSha) govde.sha = pSha;
+    const j = await gh(PDOSYA, { method: "PUT", body: govde });
+    pSha = j.content.sha; paketler = yeni;
+  }
+  $("#paket-liste").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-p]"); if (!b) return;
+    const i = Number(b.dataset.i);
+    if (b.dataset.p === "ac") return paketAc(paketler[i]);
+    const j = b.dataset.p === "yukari" ? i - 1 : i + 1;
+    if (j < 0 || j >= paketler.length) return;
+    const yeni = paketler.slice(); [yeni[i], yeni[j]] = [yeni[j], yeni[i]];
+    try { busy("Sıra kaydediliyor…"); await paketYaz("Paket sırası değişti", yeni); busy(); paketListele(); toast("Sıra kaydedildi"); }
+    catch (err) { busy(); alert("Kaydedilemedi. " + hataMetni(err)); paketYukle(); }
+  });
+  $("#b-yeni-paket").addEventListener("click", () => paketAc(null));
+  $("#b-paket-geri").addEventListener("click", () => goster("v-liste"));
+  $("#p-one").addEventListener("change", () => { $("#p-etiket-alan").hidden = !$("#p-one").checked; });
+  function paketAc(p) {
+    pDuz = p || null;
+    $("#paket-baslik").textContent = p ? "Paketi Düzenle" : "Yeni Paket";
+    $("#p-ad").value = p ? p.title : ""; $("#p-fiyat").value = p ? p.price || "" : "";
+    $("#p-maddeler").value = p ? (p.items || []).join("\n") : "";
+    $("#p-one").checked = !!(p && p.featured); $("#p-etiket").value = p ? p.etiket || "" : "";
+    $("#p-etiket-alan").hidden = !$("#p-one").checked;
+    $("#p-gizli").checked = !!(p && p.gizli);
+    $("#b-paket-sil").hidden = !p;
+    goster("v-paket");
+  }
+  $("#f-paket").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ad = $("#p-ad").value.trim(); if (!ad) return toast("Paket adını yazın");
+    try {
+      busy("Kaydediliyor…");
+      await paketYukle();
+      const id = pDuz ? pDuz.id : "p" + Date.now().toString(36);
+      const eski = paketler.find((x) => x.id === id);
+      const kayit = Object.assign({}, eski || {}, { id, title: ad, price: $("#p-fiyat").value.trim(),
+        items: $("#p-maddeler").value.split("\n").map((s) => s.trim()).filter(Boolean),
+        featured: $("#p-one").checked, etiket: $("#p-one").checked ? ($("#p-etiket").value.trim() || "En çok tercih edilen") : "", gizli: $("#p-gizli").checked });
+      const yeni = eski ? paketler.map((x) => (x.id === id ? kayit : x)) : paketler.concat([kayit]);
+      await paketYaz((eski ? "Paket güncellendi: " : "Paket eklendi: ") + ad, yeni);
+      busy(); toast("Kaydedildi · sitede 1–2 dk içinde görünür"); paketListele(); goster("v-liste");
+    } catch (err) { busy(); alert("Kaydedilemedi. " + hataMetni(err)); }
+  });
+  $("#b-paket-sil").addEventListener("click", async () => {
+    if (!pDuz || !confirm(`“${pDuz.title}” paketi silinsin mi? (Geçici kaldırmak için “Sitede gizle” kullanabilirsiniz.)`)) return;
+    try { busy("Siliniyor…"); await paketYukle(); await paketYaz("Paket silindi: " + pDuz.title, paketler.filter((x) => x.id !== pDuz.id)); busy(); toast("Silindi"); paketListele(); goster("v-liste"); }
+    catch (err) { busy(); alert("Silinemedi. " + hataMetni(err)); }
   });
 
   basla();

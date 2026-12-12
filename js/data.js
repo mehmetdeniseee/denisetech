@@ -82,6 +82,8 @@ window.PRODUCTS = [
   { id: 8, cat: "pc", icon: "monitor", title: "Dell 27\" QHD Monitör", cond: "Çok İyi", price: 5200, warranty: "6 ay garanti", color: "#34c759" },
 ];
 
+// Güvenlik paketleri artık data/paketler.json dosyasında (logoya dokun → yönetim → Paketler).
+// Aşağıdaki liste yalnızca o dosya okunamazsa yedek olarak kullanılır.
 window.SECURITY_PACKAGES = [
   { id: "ev", title: "Ev Başlangıç", price: "₺8.900'den", featured: false,
     items: ["4 adet 2MP Full HD kamera", "4 kanal kayıt cihazı + 1 TB", "Telefondan canlı izleme", "Ücretsiz montaj & kablolama"] },
