@@ -148,7 +148,7 @@
 
 
       <h2 class="section-title">Vitrindekiler <a href="${link("ikinci-el")}">Tümü</a></h2>
-      <div class="grid products">${PRODUCTS.slice(0, 4).map(productCard).join("")}</div>
+      <div class="grid products">${visibleProducts().slice(0, 4).map(productCard).join("")}</div>
 
       <h2 class="section-title">Neden biz?</h2>
       <div class="list">
@@ -399,17 +399,37 @@
       </div>`,
   };
 
+  // 2. el ürünler: data/urunler.json (yönetim sayfasından düzenlenir); dosya okunamazsa js/data.js'teki liste
+  const CAT_ICON = { telefon: "smartphone", pc: "laptop", beyaz: "washing-machine", tv: "tv", guvenlik: "cctv", diger: "package" };
+  const CAT_COLOR = { telefon: "#ff9500", pc: "#34c759", beyaz: "#007aff", tv: "#af52de", guvenlik: "#ff3b30", diger: "#8e8e93" };
+  const pIcon = (p) => p.icon || CAT_ICON[p.cat] || "package";
+  const pColor = (p) => p.color || CAT_COLOR[p.cat] || "#8e8e93";
+  const price = (p) => (Number(p.price) ? tl(Number(p.price)) : "Fiyat sorunuz");
+  const visibleProducts = () => (window.PRODUCTS || []).filter((p) => !p.gizli).sort((a, b) => (a.satildi ? 1 : 0) - (b.satildi ? 1 : 0));
+  fetch("data/urunler.json?t=" + Date.now(), { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((list) => {
+      if (!Array.isArray(list)) return;
+      window.PRODUCTS = list;
+      if (["home", "ikinci-el"].includes(currentId()) && state.shopMode === "buy") { const y = scrollY; render(); window.scrollTo(0, y); }
+    }).catch(() => {});
+
   function productCard(p) {
-    return `<button class="card product" data-action="product" data-id="${p.id}">
-      <div class="thumb" style="background:linear-gradient(135deg, ${p.color}, color-mix(in srgb, ${p.color} 55%, #000))">${icon(p.icon)}</div>
-      <div class="info"><span class="badge">${icon("badge-check")} ${p.cond}</span><span class="t">${p.title}</span><span class="p">${tl(p.price)}</span></div>
+    const img = (p.resimler || [])[0];
+    const thumb = img
+      ? `<div class="thumb photo"><img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy"></div>`
+      : `<div class="thumb" style="background:linear-gradient(135deg, ${pColor(p)}, color-mix(in srgb, ${pColor(p)} 55%, #000))">${icon(pIcon(p))}</div>`;
+    return `<button class="card product ${p.satildi ? "sold" : ""}" data-action="product" data-id="${esc(p.id)}">
+      ${thumb}${p.satildi ? `<span class="sold-tag">Satıldı</span>` : ""}
+      <div class="info"><span class="badge">${icon("badge-check")} ${esc(p.cond || "")}</span><span class="t">${esc(p.title)}</span><span class="p">${price(p)}</span></div>
     </button>`;
   }
 
   function shopBuy() {
-    const cats = [["all", "Tümü"], ["telefon", "Telefon"], ["pc", "Bilgisayar"], ["beyaz", "Beyaz Eşya"], ["tv", "TV"], ["guvenlik", "Güvenlik"]];
+    const cats = [["all", "Tümü"], ["telefon", "Telefon"], ["pc", "Bilgisayar"], ["beyaz", "Beyaz Eşya"], ["tv", "TV"], ["guvenlik", "Güvenlik"], ["diger", "Diğer"]]
+      .filter(([id]) => id === "all" || visibleProducts().some((p) => p.cat === id));
     const q = state.shopQuery.toLocaleLowerCase("tr");
-    const list = PRODUCTS.filter((p) => (state.shopCat === "all" || p.cat === state.shopCat) && p.title.toLocaleLowerCase("tr").includes(q));
+    const list = visibleProducts().filter((p) => (state.shopCat === "all" || p.cat === state.shopCat) && p.title.toLocaleLowerCase("tr").includes(q));
     return `
       <label class="search">${icon("search")}<input id="shopSearch" type="search" placeholder="Ürün ara" value="${esc(state.shopQuery)}"></label>
       <div class="chips">${cats.map(([id, t]) => `<button class="chip ${state.shopCat === id ? "on" : ""}" data-action="cat" data-cat="${id}">${t}</button>`).join("")}</div>
@@ -504,7 +524,7 @@
     s.addEventListener("input", () => {
       state.shopQuery = s.value;
       const q = s.value.toLocaleLowerCase("tr");
-      const list = PRODUCTS.filter((p) => (state.shopCat === "all" || p.cat === state.shopCat) && p.title.toLocaleLowerCase("tr").includes(q));
+      const list = visibleProducts().filter((p) => (state.shopCat === "all" || p.cat === state.shopCat) && p.title.toLocaleLowerCase("tr").includes(q));
       $("#productGrid").innerHTML = list.length ? list.map(productCard).join("") : `<p class="muted">Sonuç bulunamadı.</p>`;
     });
   }
@@ -517,6 +537,7 @@
 
   // ---------- Olaylar ----------
   document.addEventListener("click", (e) => {
+    if (e.target.closest(".home-logo, .brand-img")) { location.href = new URL(PATH_NAV ? "yonetim/" : "yonetim/index.html", ROOT).href; return; }
     const r = e.target.closest("[data-route]");
     if (r) { nav(r.dataset.route); return; }
     const ln = e.target.closest("a[href]");
@@ -568,16 +589,26 @@
       $("#talep").scrollIntoView({ behavior: "smooth", block: "start" });
       toast(`${a.dataset.cat} seçildi`);
     } else if (act === "product") {
-      const p = PRODUCTS.find((x) => x.id == a.dataset.id);
+      const p = (window.PRODUCTS || []).find((x) => String(x.id) === String(a.dataset.id));
+      if (!p) return;
+      const imgs = p.resimler || [];
+      const gallery = imgs.length
+        ? `<div class="gallery">${imgs.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.title)} fotoğraf ${i + 1}" loading="lazy">`).join("")}</div>
+           ${imgs.length > 1 ? `<p class="gallery-hint">${imgs.length} fotoğraf · kaydırın</p>` : ""}`
+        : `<div class="detail-thumb" style="background:linear-gradient(135deg, ${pColor(p)}, color-mix(in srgb, ${pColor(p)} 55%, #000))">${icon(pIcon(p))}</div>`;
+      const ozl = (p.ozellikler || []).filter(Boolean);
       sheet.open(p.title, `
-        <div class="detail-thumb" style="background:linear-gradient(135deg, ${p.color}, color-mix(in srgb, ${p.color} 55%, #000))">${icon(p.icon)}</div>
+        ${gallery}
+        ${p.satildi ? `<p class="sold-note">${icon("tag")} Bu ürün satıldı. Benzeri için bize yazın.</p>` : ""}
         <div class="list">
-          ${row({ title: "Fiyat", val: `<b style="color:var(--text)">${tl(p.price)}</b>` })}
-          ${row({ title: "Durum", val: p.cond })}
-          ${row({ title: "Garanti", val: p.warranty })}
+          ${row({ title: "Fiyat", val: `<b style="color:var(--text)">${price(p)}</b>` })}
+          ${p.cond ? row({ title: "Durum", val: esc(p.cond) }) : ""}
+          ${p.warranty ? row({ title: "Garanti", val: esc(p.warranty) }) : ""}
           ${row({ title: "Test", val: "48 nokta kontrol edildi" })}
         </div>
-        <a class="btn green block mt" target="_blank" rel="noopener" href="${wa(`Merhaba, "${p.title}" (${tl(p.price)}) ürünü hakkında bilgi almak istiyorum.`)}">${icon("message-circle")} WhatsApp'tan Sor</a>
+        ${ozl.length ? `<h3 class="detail-h">Özellikler</h3><div class="list spec-list">${ozl.map((o) => `<div class="row"><span class="grow">${esc(o)}</span></div>`).join("")}</div>` : ""}
+        ${p.aciklama ? `<h3 class="detail-h">Açıklama</h3><p class="detail-desc">${esc(p.aciklama)}</p>` : ""}
+        <a class="btn green block mt" target="_blank" rel="noopener" href="${wa(`Merhaba, "${p.title}" (${price(p)}) ürünü hakkında bilgi almak istiyorum.`)}">${icon("message-circle")} WhatsApp'tan Sor</a>
         <a class="btn tinted block mt" href="tel:${SITE.phone}">${icon("phone")} Ara</a>`);
     }
   });

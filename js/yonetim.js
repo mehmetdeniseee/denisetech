@@ -1,0 +1,259 @@
+// DeniseTech · 2. el cihaz yönetimi
+// Şifre → (bu cihazda bir kez) GitHub anahtarı → ürün listesi / ekle / düzenle / sil.
+// Ürünler data/urunler.json'a, fotoğraflar img/urunler/ klasörüne GitHub API ile kaydedilir.
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tl = (n) => "₺" + Number(n).toLocaleString("tr-TR");
+
+  // Şifre: 123456 (SHA-256 özeti). Değiştirmek için: yeni şifrenin SHA-256 özetini buraya yazın.
+  // Not: Bu sadece ekran kilidi; asıl koruma GitHub anahtarıdır (anahtarı olmayan kayıt yapamaz).
+  const SIFRE_OZET = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
+  const REPO = (window.SITE && SITE.repo) || "mehmetdeniseee/denisetech";
+  const BRANCH = (window.SITE && SITE.branch) || "main";
+  const DOSYA = "data/urunler.json";
+  const API = `https://api.github.com/repos/${REPO}/contents/`;
+  const K_OTURUM = "dt-yonetim", K_ANAHTAR = "dt-gh-token";
+  const MAX_FOTO = 8;
+
+  let urunler = [], sha = null, duzenlenen = null, fotolar = []; // fotolar: {src, yol?} veya {src, yeni:true, b64}
+
+  // ---------- Yardımcılar ----------
+  const store = {
+    get: (k, ses) => { try { return (ses ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } },
+    set: (k, v, ses) => { try { (ses ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} },
+    del: (k, ses) => { try { (ses ? sessionStorage : localStorage).removeItem(k); } catch (e) {} },
+  };
+  let toastT;
+  const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); };
+  const busy = (m) => { $("#busy").hidden = !m; if (m) $("#busy-text").textContent = m; };
+  const goster = (id) => { document.querySelectorAll(".admin-view").forEach((v) => (v.hidden = v.id !== id)); window.scrollTo(0, 0); };
+  async function ozet(s) {
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  const b64Yaz = (str) => { const by = new TextEncoder().encode(str); let s = ""; by.forEach((x) => (s += String.fromCharCode(x))); return btoa(s); };
+  const b64Oku = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+  async function gh(yol, opt = {}) {
+    const r = await fetch(API + yol + (opt.method ? "" : (yol.includes("?") ? "&" : "?") + "ref=" + BRANCH), {
+      method: opt.method || "GET", cache: "no-store",
+      headers: { Authorization: "Bearer " + store.get(K_ANAHTAR), Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      body: opt.body ? JSON.stringify(opt.body) : undefined,
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.message || "HTTP " + r.status); e.status = r.status; throw e; }
+    return j;
+  }
+  const hataMetni = (e) => e.status === 401 ? "GitHub anahtarı geçersiz veya süresi dolmuş. Yeni anahtar girin."
+    : e.status === 403 || e.status === 404 ? "Anahtarın bu depoya yazma izni yok (Contents: Read and write, depo: denisetech)."
+    : e.status === 409 ? "Aynı anda başka bir değişiklik yapıldı, tekrar deneyin." : "Bağlantı hatası: " + e.message;
+
+  // ---------- Akış ----------
+  function basla() {
+    document.querySelectorAll("[data-icon]").forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
+    if (store.get(K_OTURUM, true) !== "1") return goster("v-sifre");
+    if (!store.get(K_ANAHTAR)) return goster("v-anahtar");
+    goster("v-liste"); yukle();
+  }
+
+  $("#f-sifre").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (await ozet($("#sifre").value.trim()) === SIFRE_OZET) { store.set(K_OTURUM, "1", true); $("#sifre").value = ""; basla(); }
+    else { $("#sifre-hata").textContent = "Şifre yanlış."; $("#sifre").select(); }
+  });
+
+  $("#f-anahtar").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const t = $("#anahtar").value.trim();
+    if (!t) return;
+    store.set(K_ANAHTAR, t);
+    busy("Bağlanılıyor…");
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(j.message || r.status), { status: r.status });
+      if (j.permissions && !j.permissions.push) throw Object.assign(new Error("yazma izni yok"), { status: 403 });
+      $("#anahtar").value = ""; busy(); toast("Bağlandı"); basla();
+    } catch (err) { store.del(K_ANAHTAR); busy(); $("#anahtar-hata").textContent = hataMetni(err); }
+  });
+
+  $("#b-cikis").addEventListener("click", () => { store.del(K_OTURUM, true); goster("v-sifre"); });
+  $("#b-anahtar-sil").addEventListener("click", () => {
+    if (!confirm("Bu cihazdaki GitHub anahtarı silinsin mi? Tekrar kayıt yapmak için yeni anahtar girmeniz gerekir.")) return;
+    store.del(K_ANAHTAR); goster("v-anahtar");
+  });
+  $("#b-yenile").addEventListener("click", () => yukle());
+
+  async function yukle() {
+    $("#liste-bilgi").textContent = "Yükleniyor…";
+    try {
+      const j = await gh(DOSYA);
+      sha = j.sha; urunler = JSON.parse(b64Oku(j.content));
+      if (!Array.isArray(urunler)) urunler = [];
+    } catch (e) {
+      if (e.status === 404) { urunler = []; sha = null; }
+      else { $("#liste-bilgi").textContent = hataMetni(e); if (e.status === 401) { store.del(K_ANAHTAR); goster("v-anahtar"); } return; }
+    }
+    listele();
+  }
+
+  function listele() {
+    const satista = urunler.filter((u) => !u.satildi && !u.gizli).length;
+    $("#liste-bilgi").textContent = `${urunler.length} cihaz · ${satista} satışta · ${urunler.filter((u) => u.satildi).length} satıldı`;
+    $("#liste").innerHTML = urunler.length ? urunler.map((u) => {
+      const img = (u.resimler || [])[0];
+      return `<button type="button" class="card admin-item" data-id="${esc(u.id)}">
+        <span class="ai-thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : icon("image-plus")}</span>
+        <span class="ai-info"><b>${esc(u.title)}</b><small>${Number(u.price) ? tl(u.price) : "Fiyat yok"} · ${esc(u.cond || "")}</small>
+          <span class="ai-tags">${u.satildi ? '<i class="t sold">Satıldı</i>' : ""}${u.gizli ? `<i class="t hid">${icon("eye-off")} Gizli</i>` : ""}${!u.satildi && !u.gizli ? '<i class="t live">Satışta</i>' : ""}</span></span>
+        <span class="chev">${icon("pencil")}</span></button>`;
+    }).join("") : `<div class="card pad"><p class="muted" style="margin:0">Henüz cihaz yok. “Yeni Cihaz” ile ekleyin.</p></div>`;
+  }
+  $("#liste").addEventListener("click", (e) => {
+    const b = e.target.closest(".admin-item"); if (!b) return;
+    formAc(urunler.find((u) => String(u.id) === b.dataset.id));
+  });
+  $("#b-yeni").addEventListener("click", () => formAc(null));
+  $("#b-geri").addEventListener("click", () => { if (degisti() && !confirm("Kaydedilmemiş değişiklikler silinsin mi?")) return; goster("v-liste"); });
+
+  // ---------- Form ----------
+  let ilkHal = "";
+  const formHal = () => JSON.stringify([$("#u-baslik").value, $("#u-fiyat").value, $("#u-kategori").value, $("#u-durum").value, $("#u-garanti").value,
+    $("#u-ozellik").value, $("#u-aciklama").value, $("#u-satildi").checked, $("#u-gizli").checked, fotolar.map((f) => f.src.slice(0, 80))]);
+  const degisti = () => formHal() !== ilkHal;
+
+  function formAc(u) {
+    duzenlenen = u || null;
+    $("#form-baslik").textContent = u ? "Cihazı Düzenle" : "Yeni Cihaz";
+    $("#u-baslik").value = u ? u.title : "";
+    $("#u-fiyat").value = u && Number(u.price) ? u.price : "";
+    $("#u-kategori").value = u ? u.cat || "diger" : "telefon";
+    $("#u-durum").value = u ? u.cond || "İyi" : "İyi";
+    $("#u-garanti").value = u ? u.warranty || "" : "";
+    $("#u-ozellik").value = u ? (u.ozellikler || []).join("\n") : "";
+    $("#u-aciklama").value = u ? u.aciklama || "" : "";
+    $("#u-satildi").checked = !!(u && u.satildi);
+    $("#u-gizli").checked = !!(u && u.gizli);
+    fotolar = (u ? u.resimler || [] : []).map((yol) => ({ src: yol, yol }));
+    $("#b-sil").hidden = !u;
+    fotoCiz(); goster("v-form"); ilkHal = formHal();
+  }
+
+  function fotoCiz() {
+    $("#fotolar").innerHTML = fotolar.map((f, i) => `<div class="ph">
+      <img src="${esc(f.src)}" alt="Fotoğraf ${i + 1}">${i === 0 ? '<span class="ph-kapak">Kapak</span>' : ""}
+      <div class="ph-btns">${i > 0 ? `<button type="button" data-act="kapak" data-i="${i}" aria-label="Kapak yap">★</button>` : ""}
+      <button type="button" data-act="sil" data-i="${i}" aria-label="Fotoğrafı kaldır">${icon("x")}</button></div></div>`).join("")
+      || `<p class="muted ph-bos">Henüz fotoğraf yok.</p>`;
+    $(".photo-add").style.display = fotolar.length >= MAX_FOTO ? "none" : "";
+  }
+  $("#fotolar").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    const i = Number(b.dataset.i);
+    if (b.dataset.act === "sil") fotolar.splice(i, 1);
+    else fotolar.unshift(fotolar.splice(i, 1)[0]);
+    fotoCiz();
+  });
+
+  // Fotoğrafı JPEG'e çevir, en uzun kenar 1600px, ~450 KB'a kadar sıkıştır
+  function sikistir(file) {
+    return new Promise((res) => {
+      if (!file || !(file.type || "").startsWith("image/")) return res(null);
+      const fr = new FileReader();
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height; const o = Math.min(1, 1600 / Math.max(w, h)); w = Math.round(w * o); h = Math.round(h * o);
+          let d = null;
+          for (let tur = 0; tur < 6 && !d; tur++) {
+            const c = document.createElement("canvas"); c.width = w; c.height = h;
+            const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+            for (const q of [0.82, 0.72, 0.62, 0.5]) { const t = c.toDataURL("image/jpeg", q); if (t.length * 0.75 < 450 * 1024) { d = t; break; } }
+            w = Math.round(w * 0.8); h = Math.round(h * 0.8);
+          }
+          res(d);
+        };
+        img.onerror = () => res(null);
+        img.src = fr.result;
+      };
+      fr.onerror = () => res(null);
+      fr.readAsDataURL(file);
+    });
+  }
+  $("#foto-sec").addEventListener("change", async (e) => {
+    const files = [...e.target.files]; e.target.value = "";
+    const resim = files.filter((f) => (f.type || "").startsWith("image/"));
+    if (resim.length < files.length) toast("Yalnızca resim dosyaları eklenebilir");
+    const yer = MAX_FOTO - fotolar.length;
+    if (resim.length > yer) toast(`En fazla ${MAX_FOTO} fotoğraf; ilk ${yer} tanesi eklendi`);
+    busy("Fotoğraflar hazırlanıyor…");
+    let hata = 0;
+    for (const f of resim.slice(0, yer)) { const d = await sikistir(f); if (d) fotolar.push({ src: d, yeni: true }); else hata++; }
+    busy(); fotoCiz();
+    if (hata) alert(hata + " fotoğraf açılamadı. iPhone'da Ayarlar → Kamera → Biçimler → “En Uyumlu” seçebilir veya ekran görüntüsü ekleyebilirsiniz.");
+  });
+
+  async function kaydetJson(mesaj, yeniListe) {
+    const govde = { message: mesaj, content: b64Yaz(JSON.stringify(yeniListe, null, 2) + "\n"), branch: BRANCH };
+    if (sha) govde.sha = sha;
+    const j = await gh(DOSYA, { method: "PUT", body: govde });
+    sha = j.content.sha; urunler = yeniListe;
+  }
+  async function dosyaSil(yol) {
+    try { const j = await gh(yol); await gh(yol, { method: "DELETE", body: { message: "Fotoğraf silindi: " + yol, sha: j.sha, branch: BRANCH } }); } catch (e) { console.warn(e); }
+  }
+
+  $("#f-urun").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const baslik = $("#u-baslik").value.trim();
+    if (!baslik) return toast("Cihaz adını yazın");
+    const id = duzenlenen ? String(duzenlenen.id) : Date.now().toString(36);
+    try {
+      busy("Güncel liste alınıyor…");
+      await yukle(); // başka cihazdan yapılan değişikliklerin üzerine yazmamak için
+      const resimler = [];
+      let n = 0;
+      for (const f of fotolar) {
+        if (!f.yeni) { resimler.push(f.yol); continue; }
+        n++; busy(`Fotoğraf yükleniyor (${n}/${fotolar.filter((x) => x.yeni).length})…`);
+        const yol = `img/urunler/${id}-${Date.now().toString(36)}${n}.jpg`;
+        await gh(yol, { method: "PUT", body: { message: "Fotoğraf: " + baslik, content: f.src.split(",")[1], branch: BRANCH } });
+        f.yeni = false; f.yol = yol; resimler.push(yol);
+      }
+      const eski = urunler.find((u) => String(u.id) === id);
+      const kayit = Object.assign({}, eski || {}, {
+        id, title: baslik, price: Number($("#u-fiyat").value) || 0, cat: $("#u-kategori").value, cond: $("#u-durum").value,
+        warranty: $("#u-garanti").value.trim(), ozellikler: $("#u-ozellik").value.split("\n").map((s) => s.trim()).filter(Boolean),
+        aciklama: $("#u-aciklama").value.trim(), resimler, satildi: $("#u-satildi").checked, gizli: $("#u-gizli").checked,
+        eklenme: (eski && eski.eklenme) || new Date().toISOString().slice(0, 10), guncelleme: new Date().toISOString().slice(0, 16),
+      });
+      if (!eski) { delete kayit.icon; delete kayit.color; }
+      else if (kayit.cat !== eski.cat) { delete kayit.icon; delete kayit.color; } // kategori değişince ikon/renk kategoriden gelsin
+      const liste = eski ? urunler.map((u) => (String(u.id) === id ? kayit : u)) : [kayit].concat(urunler);
+      busy("Kaydediliyor…");
+      await kaydetJson((eski ? "Cihaz güncellendi: " : "Cihaz eklendi: ") + baslik, liste);
+      // Kaldırılan eski fotoğrafları depodan sil
+      const kalan = new Set(resimler);
+      for (const y of ((eski && eski.resimler) || [])) if (!kalan.has(y)) await dosyaSil(y);
+      busy(); toast("Kaydedildi · sitede 1–2 dk içinde görünür");
+      duzenlenen = kayit; ilkHal = formHal(); listele(); goster("v-liste");
+    } catch (err) { busy(); alert("Kaydedilemedi. " + hataMetni(err)); if (err.status === 401) { store.del(K_ANAHTAR); goster("v-anahtar"); } }
+  });
+
+  $("#b-sil").addEventListener("click", async () => {
+    if (!duzenlenen || !confirm(`“${duzenlenen.title}” silinsin mi? Bu geri alınamaz.\n(Sadece “Satıldı” işaretlemek isterseniz silmeyin.)`)) return;
+    try {
+      busy("Siliniyor…");
+      await yukle();
+      const id = String(duzenlenen.id);
+      const u = urunler.find((x) => String(x.id) === id);
+      await kaydetJson("Cihaz silindi: " + duzenlenen.title, urunler.filter((x) => String(x.id) !== id));
+      for (const y of ((u && u.resimler) || [])) await dosyaSil(y);
+      busy(); toast("Silindi"); listele(); goster("v-liste");
+    } catch (err) { busy(); alert("Silinemedi. " + hataMetni(err)); }
+  });
+
+  basla();
+})();

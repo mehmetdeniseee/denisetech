@@ -9,6 +9,8 @@ window.SITE = {
   web3formsKey: "bd888afd-db2f-4c2c-8fae-bc44bb2eaf72", // Web3Forms erişim anahtarı girilirse formlar onunla gönderilir
   address: "Gebze / Kocaeli",
   url: "https://mehmetdeniseee.github.io/denisetech/", // sitenin yayın adresi (alan adı alınırsa değiştirin)
+  repo: "mehmetdeniseee/denisetech", // 2. el ürünleri yönetim sayfası bu GitHub reposuna kaydeder
+  branch: "main",
   hours: [["Normal çalışma (her gün)", "08:00 – 20:00"], ["Acil servis", "7/24"]],
 };
 
@@ -67,6 +69,8 @@ window.INDUSTRIAL = [
     items: ["Elektrik pano ve kumanda", "Sürücü / inverter / servo", "Sensör ve enkoder arızaları", "Raporlama ve çözüm önerisi"] },
 ];
 
+// 2. el ürünler artık data/urunler.json dosyasında (logoya dokun → yönetim sayfası).
+// Aşağıdaki liste yalnızca o dosya okunamazsa yedek olarak kullanılır.
 window.PRODUCTS = [
   { id: 1, cat: "telefon", icon: "smartphone", title: "iPhone 13 128 GB", cond: "Çok İyi", price: 21500, warranty: "6 ay garanti", color: "#ff9500" },
   { id: 2, cat: "pc", icon: "laptop", title: "Lenovo ThinkPad T14 i5 16GB", cond: "İyi", price: 14900, warranty: "6 ay garanti", color: "#34c759" },

@@ -15,3 +15,8 @@ Sayfa başlıkları ve Google açıklamaları `js/data.js` içindeki `window.SEO
 ```bash
 node tools/sayfalari-olustur.js
 ```
+
+## 2. el cihaz yönetimi
+Sitedeki logoya dokunun → `yonetim/` sayfası (şifre: 123456, `js/yonetim.js` içinde SHA-256 özeti olarak).
+İlk girişte o cihaza bir kez GitHub anahtarı (fine-grained token, yalnızca bu depo, *Contents: Read and write*) girilir.
+Eklenen cihazlar `data/urunler.json`'a, fotoğraflar `img/urunler/` klasörüne kaydedilir; site bu dosyayı okur.
