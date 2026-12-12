@@ -1,21 +1,5 @@
 [
   {
-    "id": "1",
-    "cat": "telefon",
-    "icon": "smartphone",
-    "color": "#ff9500",
-    "title": "iPhone 13 128 GB",
-    "cond": "Çok İyi",
-    "price": 21500,
-    "warranty": "6 ay garanti",
-    "ozellikler": [],
-    "aciklama": "",
-    "resimler": [],
-    "satildi": false,
-    "gizli": false,
-    "eklenme": "2026-01-01"
-  },
-  {
     "id": "2",
     "cat": "pc",
     "icon": "laptop",
