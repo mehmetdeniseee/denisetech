@@ -1,0 +1,4 @@
+{ "name": "DeniseTech Bilişim Hizmetleri", "short_name": "DeniseTech", "start_url": "./", "display": "standalone",
+  "background_color": "#ffd000", "theme_color": "#ffd000", "lang": "tr",
+  "icons": [ { "src": "img/logo-512.png", "sizes": "512x512", "type": "image/png" },
+             { "src": "img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" } ] }

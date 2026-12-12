@@ -1,0 +1,554 @@
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+  const tl = (n) => "₺" + n.toLocaleString("tr-TR");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const wa = (text) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+
+  const ROUTES = [
+    { id: "home", title: "Ana Sayfa", tab: "Ana Sayfa", icon: "house", color: "#007aff" },
+    { id: "servis", title: "Teknik Servis", tab: "Servis", icon: "wrench", color: "#ff9500" },
+    { id: "endustri", title: "Makina & Otomasyon", tab: "Endüstri", icon: "factory", color: "#636366" },
+    { id: "ikinci-el", title: "2. El Alım Satım", tab: "2. El", icon: "recycle", color: "#34c759", more: true },
+    { id: "guvenlik", title: "Güvenlik & Yangın", tab: "Güvenlik", icon: "cctv", color: "#ff3b30" },
+    { id: "direksiyon", title: "Özel Direksiyon Eğitimi", tab: "Direksiyon", icon: "steering-wheel", color: "#ff2d55", more: true },
+    { id: "iletisim", title: "İletişim", tab: "İletişim", icon: "message-circle", color: "#5856d6", more: true },
+    { id: "daha", title: "Daha Fazla", tab: "Daha Fazla", icon: "ellipsis", color: "#8e8e93", hidden: true },
+  ];
+
+  const state = { shopMode: "buy", shopCat: "all", shopQuery: "" };
+
+  // ---------- Ortak parçalar ----------
+  const field = (label, input) => `<div class="field"><label>${label}</label>${input}</div>`;
+  const select = (name, opts) => `<select name="${name}" required><option value="" disabled selected>Seçin</option>${opts.map((o) => `<option>${o}</option>`).join("")}</select>`;
+  const row = ({ ico, color, title, sub, val, href, action, chev = true }) => {
+    const tag = href ? "a" : action ? "button" : "div";
+    const attrs = href ? `href="${href}"` : action ? `type="button" data-action="${action}"` : "";
+    return `<${tag} class="row ${ico ? "has-ico" : ""}" ${attrs}>
+      ${ico ? `<span class="ico" style="background:${color}">${icon(ico)}</span>` : ""}
+      <span class="grow">${title}${sub ? `<small>${sub}</small>` : ""}</span>
+      ${val ? `<span class="val">${val}</span>` : ""}
+      ${chev && (href || action) ? `<span class="chev">${icon("chevron-right")}</span>` : ""}
+    </${tag}>`;
+  };
+  const header = (title, sub) => `<h1 class="large-title">${title}</h1>${sub ? `<p class="subtitle">${sub}</p>` : ""}`;
+
+  // ---------- Sayfalar ----------
+  const pages = {
+    home: () => `
+      <div class="home-head">
+        <img class="home-logo" src="img/logo.svg" alt="DeniseTech logo" width="64" height="64">
+        <div><h1 class="large-title">Denise<span class="accent">Tech</span></h1><p class="home-tag">Bilişim Hizmetleri</p></div>
+      </div>
+      <p class="subtitle">Makina, otomasyon, 3D modelleme & baskı, bilgi işlem, güvenlik, yangın sistemleri ve özel direksiyon eğitimi. Yerinde 7/24 servis.</p>
+      <div class="quick">
+        <button data-go="servis"><span class="ico" style="background:#ff9500">${icon("wrench")}</span>Arıza Bildir</button>
+        <button data-go="endustri"><span class="ico" style="background:#636366">${icon("cog")}</span>Makina & PLC</button>
+        <button data-go="endustri" data-anchor="3D Baskı"><span class="ico" style="background:#30b0c7">${icon("printer")}</span>3D Baskı</button>
+        <button data-action="survey" data-pkg="Kamera"><span class="ico" style="background:#ff3b30">${icon("cctv")}</span>Kamera</button>
+        <button data-action="survey" data-pkg="Yangın Algılama"><span class="ico" style="background:#ff6a00">${icon("flame")}</span>Yangın</button>
+        <button data-go="direksiyon"><span class="ico" style="background:#ff2d55">${icon("steering-wheel")}</span>Direksiyon</button>
+        <button data-go="ikinci-el"><span class="ico" style="background:#34c759">${icon("recycle")}</span>2. El</button>
+        <button data-action="whatsapp"><span class="ico" style="background:#25d366">${icon("message-circle")}</span>WhatsApp</button>
+      </div>
+      <section class="hero mt">
+        <div class="hero-art">${icon("wrench")}</div>
+        <span class="pill">${icon("timer")} Yerinde 7/24 Servis</span>
+        <h2>Arızanızı bildirin,<br>7/24 yerinde servis.</h2>
+        <p>Makina, PLC otomasyon, 3D baskı, bilgi işlem, güvenlik ve yangın sistemlerinde gece gündüz yerinde müdahale. Ücretsiz arıza tespiti.</p>
+        <div class="hero-actions">
+          <a class="btn white" href="#servis">${icon("wrench")} Servis Talebi</a>
+          <a class="btn glass" href="tel:${SITE.phone}">${icon("phone")} Hemen Ara</a>
+        </div>
+      </section>
+
+
+      <div class="stats">
+        <div class="card stat"><b>26+</b><span>Yıllık tecrübe</span></div>
+        <div class="card stat"><b>1.500+</b><span>Onarılan cihaz</span></div>
+        <div class="card stat"><b>7/24</b><span>Yerinde servis</span></div>
+      </div>
+
+      <h2 class="section-title">Hizmetlerimiz</h2>
+      <div class="grid">
+        <a class="card tile" href="#servis"><span class="ico" style="background:#ff9500">${icon("wrench")}</span><strong>Teknik Servis</strong><span class="d">Cihaz onarım, bakım ve parça değişimi</span></a>
+        <a class="card tile" href="#endustri"><span class="ico" style="background:#007aff">${icon("drafting-compass")}</span><strong>Makina Tasarım</strong><span class="d">2D/3D CAD, imalat resmi, revizyon</span></a>
+        <a class="card tile" href="#endustri"><span class="ico" style="background:#636366">${icon("cog")}</span><strong>Makina Tamir & Servis</strong><span class="d">Mekanik, hidrolik, pnömatik arıza</span></a>
+        <a class="card tile" href="#endustri"><span class="ico" style="background:#34c759">${icon("circuit-board")}</span><strong>PLC Otomasyon</strong><span class="d">Yazılım, HMI ve arıza tespit</span></a>
+        <a class="card tile" href="#servis"><span class="ico" style="background:#5856d6">${icon("network")}</span><strong>Bilgi İşlem & Network</strong><span class="d">Ağ kurulumu, sunucu, servis</span></a>
+        <a class="card tile" href="#guvenlik"><span class="ico" style="background:#ff3b30">${icon("cctv")}</span><strong>Kamera Sistemleri</strong><span class="d">Ev ve işyeri güvenlik kamerası</span></a>
+        <a class="card tile" href="#guvenlik"><span class="ico" style="background:#af52de">${icon("siren")}</span><strong>Alarm Sistemleri</strong><span class="d">Kablosuz akıllı alarm kurulumu</span></a>
+        <a class="card tile" href="#guvenlik"><span class="ico" style="background:#ff6a00">${icon("flame")}</span><strong>Yangın Algılama</strong><span class="d">Panel, dedektör, test ve bakım</span></a>
+        <a class="card tile" href="#ikinci-el"><span class="ico" style="background:#30b0c7">${icon("recycle")}</span><strong>2. El Alım Satım</strong><span class="d">Garantili, test edilmiş cihazlar</span></a>
+        <a class="card tile" href="#servis"><span class="ico" style="background:#a2845e">${icon("settings")}</span><strong>3D Modelleme & Baskı</strong><span class="d">Tasarım, prototip, yedek parça</span></a>
+      </div>
+
+      <a class="card promo mt" href="#direksiyon">
+        <span class="ico-lg" style="background:#ff2d55">${icon("steering-wheel")}</span>
+        <span class="grow"><strong>Özel Direksiyon Eğitimi</strong><small>Birebir eğitmen, esnek saatler, manuel & otomatik araç</small></span>
+        <span class="chev">${icon("chevron-right")}</span>
+      </a>
+
+      <h2 class="section-title">Vitrindekiler <a href="#ikinci-el">Tümü</a></h2>
+      <div class="grid products">${PRODUCTS.slice(0, 4).map(productCard).join("")}</div>
+
+      <h2 class="section-title">Neden biz?</h2>
+      <div class="list">
+        ${row({ ico: "badge-check", color: "#34c759", title: "Garantili işçilik", sub: "Tüm onarımlarda 6 ay – 2 yıl garanti" })}
+        ${row({ ico: "truck", color: "#007aff", title: "Ücretsiz alım & teslim", sub: "Şehir içi kapıdan kapıya" })}
+        ${row({ ico: "timer", color: "#ff9500", title: "Yerinde 7/24 servis", sub: "Gece, hafta sonu, bayram fark etmez" })}
+        ${row({ ico: "lock", color: "#5856d6", title: "Orijinal parça", sub: "Faturalı ve şeffaf fiyat" })}
+      </div>
+
+      <h2 class="section-title">Müşteri yorumları</h2>
+      <div class="reviews">${REVIEWS.map((r) => `
+        <div class="card review"><div class="stars">${icon("star").repeat(r.stars)}</div><p>“${r.text}”</p><small>${r.name}</small></div>`).join("")}
+      </div>`,
+
+    servis: () => `
+      ${header("Teknik Servis", "Yerinde 7/24 servis. Hangi cihazınız arızalı? Kategori seçin veya formu doldurun.")}
+      <div class="grid">${SERVICE_CATEGORIES.map((c) => `
+        <button class="card tile" data-action="pick-cat" data-cat="${c.title}">
+          <span class="ico" style="background:${c.color}">${icon(c.icon)}</span><strong>${c.title}</strong><span class="d">${c.desc}</span>
+        </button>`).join("")}
+      </div>
+
+      <h2 class="section-title">Nasıl çalışıyoruz?</h2>
+      <div class="steps">
+        <div class="card step"><div class="n">1</div><strong>Talep oluşturun</strong><span>Form, telefon veya WhatsApp</span></div>
+        <div class="card step"><div class="n">2</div><strong>Ücretsiz tespit</strong><span>Teknisyen arızayı inceler</span></div>
+        <div class="card step"><div class="n">3</div><strong>Onay & onarım</strong><span>Fiyat onayınızla işlem</span></div>
+        <div class="card step"><div class="n">4</div><strong>Garantili teslim</strong><span>Faturalı, garantili</span></div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <h2 class="section-title" id="talep">Servis talebi</h2>
+          <form class="form" data-form="servis">
+            <div class="list">
+              ${field("Cihaz", select("cihaz", SERVICE_CATEGORIES.map((c) => c.title).concat("Diğer")))}
+              ${field("Marka/Model", `<input name="marka" placeholder="Örn. Bosch WAT28" >`)}
+              ${field("Hizmet", select("hizmet", ["Arıza / Onarım", "Periyodik Bakım", "Montaj / Kurulum"]))}
+            </div>
+            <div class="list mt"><div class="field area"><label>Arıza</label><textarea name="aciklama" placeholder="Sorunu kısaca anlatın…" required></textarea></div></div>
+            <div class="list mt">
+              ${field("Ad Soyad", `<input name="ad" autocomplete="name" placeholder="Zorunlu" required>`)}
+              ${field("Telefon", `<input name="tel" type="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required>`)}
+              ${field("Adres", `<input name="adres" autocomplete="street-address" placeholder="İlçe, mahalle">`)}
+              ${field("Tarih", `<input name="tarih" type="date">`)}
+            </div>
+            <p class="form-foot">Talebiniz alındıktan sonra 30 dk içinde sizi arıyoruz.</p>
+            <button class="btn block">${icon("check")} Talebi Gönder</button>
+          </form>
+        </div>
+        <div>
+          <h2 class="section-title">Servis takibi</h2>
+          <form class="form" data-form="takip">
+            <div class="list">${field("Takip No", `<input name="kod" placeholder="TS-123456" required>`)}</div>
+            <button class="btn tinted block">${icon("search")} Sorgula</button>
+          </form>
+          <h2 class="section-title">Bakım paketleri</h2>
+          <div class="list">
+            ${row({ ico: "air-vent", color: "#ff3b30", title: "Klima bakımı", sub: "Filtre, gaz kontrolü, dezenfeksiyon", val: "₺900" })}
+            ${row({ ico: "washing-machine", color: "#007aff", title: "Çamaşır makinesi", sub: "Kireç, filtre, kayış kontrolü", val: "₺750" })}
+            ${row({ ico: "laptop", color: "#34c759", title: "Bilgisayar bakımı", sub: "Toz temizliği, termal macun", val: "₺600" })}
+            ${row({ ico: "cctv", color: "#ff3b30", title: "Kamera sistemi bakımı", sub: "Lens, kayıt, disk kontrolü", val: "₺1.200" })}
+            ${row({ ico: "network", color: "#5856d6", title: "Network & sunucu bakımı", sub: "Switch, modem, kablolama, yedekleme", val: "₺1.500" })}
+            ${row({ ico: "flame", color: "#ff6a00", title: "Yangın sistemi bakımı", sub: "Dedektör testi, panel kontrolü, rapor", val: "Keşfe göre" })}
+          </div>
+        </div>
+      </div>`,
+
+    endustri: () => `
+      ${header("Makina & Otomasyon", "Makina tasarım, 3D modelleme ve baskı, tamir, PLC otomasyon ve arıza tespit. Yerinde 7/24 servis.")}
+      <section class="hero">
+        <div class="hero-art">${icon("factory")}</div>
+        <span class="pill">${icon("timer")} Hat durursa 7/24 yanınızdayız</span>
+        <h2>Üretiminiz<br>durmasın.</h2>
+        <p>Makina tasarımı ve 3D baskıdan otomasyon yazılımına, arıza tespitinden bakımına kadar tek adres.</p>
+        <div class="hero-actions">
+          <a class="btn white" href="#endustri-talep" data-action="scroll-talep">${icon("wrench")} Servis Çağır</a>
+          <a class="btn glass" href="tel:${SITE.phone}">${icon("phone")} Acil Hat</a>
+        </div>
+      </section>
+
+      <div class="pkgs six mt">${INDUSTRIAL.map((x) => `
+        <div class="card pkg" id="ind-${x.id}">
+          <span class="ico-lg" style="background:${x.color}">${icon(x.icon)}</span>
+          <h3>${x.title}</h3>
+          <p class="muted" style="margin:0">${x.desc}</p>
+          <ul>${x.items.map((i) => `<li>${icon("check")}<span>${i}</span></li>`).join("")}</ul>
+          <button class="btn tinted block" data-action="ind-pick" data-ind="${x.title}">Teklif / Servis İste</button>
+        </div>`).join("")}
+      </div>
+
+      <h2 class="section-title">Çalıştığımız sistemler</h2>
+      <div class="list">
+        ${row({ ico: "circuit-board", color: "#34c759", title: "PLC", sub: "Siemens S7, Delta, Mitsubishi, Omron, Schneider" })}
+        ${row({ ico: "monitor", color: "#007aff", title: "HMI / SCADA", sub: "Operatör panelleri, izleme ve raporlama" })}
+        ${row({ ico: "zap", color: "#ff9500", title: "Sürücü & Servo", sub: "Inverter, servo motor, step motor" })}
+        ${row({ ico: "cable", color: "#636366", title: "Elektrik Pano", sub: "Kumanda, güç ve otomasyon panoları" })}
+        ${row({ ico: "hammer", color: "#a2845e", title: "Mekanik", sub: "Hidrolik, pnömatik, redüktör, konveyör" })}
+      </div>
+
+      <h2 class="section-title" id="endustri-talep">Endüstriyel servis talebi</h2>
+      <form class="form" data-form="endustri">
+        <div class="list">
+          ${field("Hizmet", select("hizmet", INDUSTRIAL.map((x) => x.title)))}
+          ${field("Firma", `<input name="firma" autocomplete="organization" placeholder="Firma adı">`)}
+          ${field("Makina", `<input name="makina" placeholder="Marka / model / PLC tipi">`)}
+          ${field("Aciliyet", select("aciliyet", ["Hat durdu – acil", "Bugün içinde", "Planlı / teklif"]))}
+        </div>
+        <div class="list mt"><div class="field area"><label>Açıklama</label><textarea name="aciklama" placeholder="Arıza ya da ihtiyacınızı yazın…" required></textarea></div></div>
+        <div class="list mt">
+          ${field("Ad Soyad", `<input name="ad" autocomplete="name" required>`)}
+          ${field("Telefon", `<input name="tel" type="tel" autocomplete="tel" required>`)}
+          ${field("Konum", `<input name="konum" placeholder="İl / OSB / adres">`)}
+        </div>
+        <p class="form-foot">Acil durumlarda doğrudan ${SITE.phoneText} numarasını arayın.</p>
+        <button class="btn block">${icon("check")} Talebi Gönder</button>
+      </form>`,
+
+    "ikinci-el": () => `
+      ${header("2. El Alım Satım", "Test edilmiş, garantili cihazlar. Eski cihazınızı da değerinde alıyoruz.")}
+      <div class="segment" role="tablist">
+        <button data-action="mode" data-mode="buy" class="${state.shopMode === "buy" ? "on" : ""}">Satın Al</button>
+        <button data-action="mode" data-mode="sell" class="${state.shopMode === "sell" ? "on" : ""}">Bize Sat</button>
+      </div>
+      ${state.shopMode === "buy" ? shopBuy() : shopSell()}`,
+
+    guvenlik: () => `
+      ${header("Güvenlik & Yangın", "Kamera, alarm ve yangın algılama sistemlerinde anahtar teslim çözümler, 7/24 servis.")}
+      <section class="hero" style="background:radial-gradient(120% 140% at 100% 0%,#ff6b5e 0%,#ff3b30 40%,#b0170e 100%)">
+        <div class="hero-art">${icon("shield-check")}</div>
+        <h2>Ücretsiz keşif,<br>profesyonel montaj.</h2>
+        <p>Mekânınızı inceliyor, ihtiyacınıza göre kamera, alarm ve yangın algılama sistemi planlıyoruz.</p>
+        <div class="hero-actions"><button class="btn white" style="color:#b0170e" data-action="survey">${icon("calendar")} Keşif Randevusu</button></div>
+      </section>
+
+      <h2 class="section-title">Paketler</h2>
+      <div class="pkgs">${SECURITY_PACKAGES.map((p) => `
+        <div class="card pkg ${p.featured ? "featured" : ""}">
+          ${p.featured ? `<span class="badge blue tag">En çok tercih edilen</span>` : ""}
+          <h3>${p.title}</h3>
+          <div class="price">${p.price}</div>
+          <ul>${p.items.map((i) => `<li>${icon("check")}<span>${i}</span></li>`).join("")}</ul>
+          <button class="btn ${p.featured ? "" : "tinted"} block" data-action="survey" data-pkg="${p.title}">Teklif Al</button>
+        </div>`).join("")}
+      </div>
+
+      <h2 class="section-title">Özellikler</h2>
+      <div class="list">
+        ${row({ ico: "smartphone", color: "#007aff", title: "Mobil izleme", sub: "iPhone ve Android'den canlı görüntü" })}
+        ${row({ ico: "camera", color: "#5856d6", title: "Gece görüşü", sub: "Karanlıkta 30 m'ye kadar net görüntü" })}
+        ${row({ ico: "bell-ring", color: "#ff9500", title: "Anlık bildirim", sub: "Hareket algılandığında telefona uyarı" })}
+        ${row({ ico: "cpu", color: "#34c759", title: "Yapay zekâ algılama", sub: "İnsan / araç ayrımı, yanlış alarm yok" })}
+        ${row({ ico: "flame", color: "#ff6a00", title: "Yangın algılama", sub: "Duman, ısı, gaz dedektörü ve yangın paneli" })}
+        ${row({ ico: "headset", color: "#ff3b30", title: "Yerinde 7/24 servis", sub: "Arıza durumunda gece gündüz müdahale" })}
+      </div>`,
+
+    direksiyon: () => `
+      ${header("Özel Direksiyon Eğitimi", "Birebir eğitmenle, kendi temponuzda güvenli sürüş. Akşam ve hafta sonu dahil esnek saatler.")}
+      <section class="hero" style="background:radial-gradient(120% 140% at 100% 0%,#ff6482 0%,#ff2d55 45%,#a3002a 100%)">
+        <div class="hero-art" style="color:#fff">${icon("steering-wheel")}</div>
+        <span class="pill">${icon("users")} Birebir · Esnek saat</span>
+        <h2>Direksiyona<br>güvenle geçin.</h2>
+        <p>Trafik korkusu, park, manevra ya da sınav öncesi pratik… İhtiyacınıza göre planlanan özel derslerle kısa sürede rahat sürüş.</p>
+        <div class="hero-actions">
+          <a class="btn white" style="color:#a3002a" href="#ders-talep" data-action="scroll-ders">${icon("calendar-check")} Ders Randevusu</a>
+          <a class="btn glass" href="tel:${SITE.phone}">${icon("phone")} Hemen Ara</a>
+        </div>
+      </section>
+
+      <div class="pkgs mt">${DRIVING.map((x) => `
+        <div class="card pkg">
+          <span class="ico-lg" style="background:${x.color}">${icon(x.icon)}</span>
+          <h3>${x.title}</h3>
+          <p class="muted" style="margin:0">${x.desc}</p>
+          <ul>${x.items.map((i) => `<li>${icon("check")}<span>${i}</span></li>`).join("")}</ul>
+          <button class="btn tinted block" data-action="ders-pick" data-ders="${x.title}">Bu eğitimi seç</button>
+        </div>`).join("")}
+      </div>
+
+      <h2 class="section-title">Neden özel ders?</h2>
+      <div class="list">
+        ${row({ ico: "user", color: "#ff2d55", title: "Birebir eğitmen", sub: "Tüm ders boyunca sadece size odaklı" })}
+        ${row({ ico: "clock", color: "#ff9500", title: "Esnek saatler", sub: "Sabah, akşam ve hafta sonu seçenekleri" })}
+        ${row({ ico: "car", color: "#007aff", title: "Manuel & otomatik", sub: "Size uygun vites tipiyle eğitim" })}
+        ${row({ ico: "route", color: "#34c759", title: "Size özel program", sub: "Seviyenize göre ders planı" })}
+      </div>
+
+      <h2 class="section-title" id="ders-talep">Ders randevusu</h2>
+      <form class="form" data-form="direksiyon">
+        <div class="list">
+          ${field("Eğitim", select("egitim", DRIVING.map((x) => x.title)))}
+          ${field("Vites", select("vites", ["Manuel", "Otomatik"]))}
+          ${field("Ehliyet", select("ehliyet", ["Var", "Sınava hazırlanıyorum", "Yok"]))}
+          ${field("Ders sayısı", select("ders", ["1 ders (deneme)", "5 ders", "10 ders", "Henüz bilmiyorum"]))}
+        </div>
+        <div class="list mt">
+          ${field("Tarih", `<input name="tarih" type="date">`)}
+          ${field("Saat", select("saat", ["Sabah", "Öğleden sonra", "Akşam", "Hafta sonu"]))}
+          ${field("Ad Soyad", `<input name="ad" autocomplete="name" required>`)}
+          ${field("Telefon", `<input name="tel" type="tel" autocomplete="tel" required>`)}
+          ${field("İlçe", `<input name="ilce" placeholder="Buluşma yeri / ilçe">`)}
+        </div>
+        <p class="form-foot">Randevunuzu telefonla teyit ediyoruz.</p>
+        <button class="btn block" style="background:#ff2d55">${icon("calendar-check")} Randevu İste</button>
+      </form>`,
+
+    daha: () => `
+      ${header("Daha Fazla")}
+      <div class="list">${ROUTES.filter((r) => r.more).map((r) => row({ ico: r.icon, color: r.color, title: r.title, href: "#" + r.id })).join("")}</div>
+      <p class="group-label">Hızlı iletişim</p>
+      <div class="list">
+        ${row({ ico: "phone", color: "#34c759", title: "Ara", val: SITE.phoneText, href: `tel:${SITE.phone}` })}
+        ${row({ ico: "message-circle", color: "#25d366", title: "WhatsApp", val: "Mesaj gönder", href: wa("Merhaba, bilgi almak istiyorum.") })}
+      </div>
+      <div class="about card mt">
+        <img src="img/logo.svg" alt="" width="56" height="56">
+        <div><strong>DeniseTech Bilişim Hizmetleri</strong><small>Yerinde 7/24 servis</small></div>
+      </div>`,
+
+    iletisim: () => `
+      ${header("İletişim", "Yerinde 7/24 servis. Bize en hızlı telefon ve WhatsApp ile ulaşırsınız.")}
+      <div class="two-col">
+        <div>
+          <div class="map">${icon("map-pin")}</div>
+          <div class="list mt">
+            ${row({ ico: "phone", color: "#34c759", title: "Telefon", val: SITE.phoneText, href: `tel:${SITE.phone}` })}
+            ${row({ ico: "message-circle", color: "#25d366", title: "WhatsApp", val: "Mesaj gönder", href: wa("Merhaba, bilgi almak istiyorum.") })}
+            ${row({ ico: "package", color: "#007aff", title: "E-posta", val: SITE.email, href: `mailto:${SITE.email}` })}
+            ${row({ ico: "map-pin", color: "#ff3b30", title: "Adres", sub: SITE.address, href: `https://maps.google.com/?q=${encodeURIComponent(SITE.address)}` })}
+          </div>
+          <p class="group-label">Çalışma saatleri</p>
+          <div class="list">${SITE.hours.map(([d, h]) => row({ title: d, val: h })).join("")}</div>
+        </div>
+        <div>
+          <p class="group-label" style="margin-top:0">Bize yazın</p>
+          <form class="form" data-form="iletisim">
+            <div class="list">
+              ${field("Ad Soyad", `<input name="ad" autocomplete="name" required>`)}
+              ${field("Telefon", `<input name="tel" type="tel" autocomplete="tel" required>`)}
+              ${field("Konu", select("konu", ["Teknik Servis", "Makina Tasarım", "Makina Tamir & Servis", "PLC Otomasyon / Arıza", "3D Modelleme / Baskı", "Bilgi İşlem & Network", "Kamera / Alarm", "Yangın Algılama", "2. El Alım / Satış", "Özel Direksiyon Eğitimi", "Diğer"]))}
+            </div>
+            <div class="list mt"><div class="field area"><label>Mesaj</label><textarea name="mesaj" required></textarea></div></div>
+            <button class="btn block mt">${icon("message-circle")} Gönder</button>
+          </form>
+        </div>
+      </div>`,
+  };
+
+  function productCard(p) {
+    return `<button class="card product" data-action="product" data-id="${p.id}">
+      <div class="thumb" style="background:linear-gradient(135deg, ${p.color}, color-mix(in srgb, ${p.color} 55%, #000))">${icon(p.icon)}</div>
+      <div class="info"><span class="badge">${icon("badge-check")} ${p.cond}</span><span class="t">${p.title}</span><span class="p">${tl(p.price)}</span></div>
+    </button>`;
+  }
+
+  function shopBuy() {
+    const cats = [["all", "Tümü"], ["telefon", "Telefon"], ["pc", "Bilgisayar"], ["beyaz", "Beyaz Eşya"], ["tv", "TV"], ["guvenlik", "Güvenlik"]];
+    const q = state.shopQuery.toLocaleLowerCase("tr");
+    const list = PRODUCTS.filter((p) => (state.shopCat === "all" || p.cat === state.shopCat) && p.title.toLocaleLowerCase("tr").includes(q));
+    return `
+      <label class="search">${icon("search")}<input id="shopSearch" type="search" placeholder="Ürün ara" value="${esc(state.shopQuery)}"></label>
+      <div class="chips">${cats.map(([id, t]) => `<button class="chip ${state.shopCat === id ? "on" : ""}" data-action="cat" data-cat="${id}">${t}</button>`).join("")}</div>
+      <div class="grid products" id="productGrid">${list.length ? list.map(productCard).join("") : `<p class="muted">Sonuç bulunamadı.</p>`}</div>`;
+  }
+
+  function shopSell() {
+    return `
+      <div class="list">
+        ${row({ ico: "tag", color: "#34c759", title: "Anında fiyat teklifi", sub: "Fotoğraf gönderin, 1 saat içinde teklif" })}
+        ${row({ ico: "hand-coins", color: "#ff9500", title: "Peşin ödeme", sub: "Nakit veya aynı gün havale" })}
+        ${row({ ico: "truck", color: "#007aff", title: "Adresten alım", sub: "Büyük cihazlar için ücretsiz" })}
+      </div>
+      ${sellForm()}`;
+  }
+
+  function sellForm() {
+    return `
+      <form class="form mt" data-form="sat">
+        <div class="list">
+          ${field("Cihaz", select("cihaz", ["Telefon", "Tablet", "Bilgisayar", "TV", "Beyaz Eşya", "Kamera Sistemi", "Diğer"]))}
+          ${field("Marka/Model", `<input name="model" placeholder="Örn. iPhone 12" required>`)}
+          ${field("Durum", select("durum", ["Yeni Gibi", "Çok İyi", "İyi", "Arızalı"]))}
+          ${field("Beklenti", `<input name="fiyat" inputmode="numeric" placeholder="₺ (isteğe bağlı)">`)}
+        </div>
+        <div class="list mt">
+          ${field("Ad Soyad", `<input name="ad" autocomplete="name" required>`)}
+          ${field("Telefon", `<input name="tel" type="tel" autocomplete="tel" required>`)}
+        </div>
+        <p class="form-foot">Fotoğrafları WhatsApp üzerinden iletebilirsiniz.</p>
+        <button class="btn green block">${icon("hand-coins")} Teklif İste</button>
+      </form>`;
+  }
+
+  // ---------- Sheet & toast ----------
+  const sheet = {
+    open(title, html) {
+      $("#sheetTitle").textContent = title;
+      $("#sheetBody").innerHTML = html;
+      $("#sheetBackdrop").hidden = false;
+      document.body.style.overflow = "hidden";
+    },
+    close() { $("#sheetBackdrop").hidden = true; document.body.style.overflow = ""; },
+  };
+  let toastT;
+  const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); };
+
+  function success(title, text, code, waText) {
+    sheet.open(title, `<div class="success">
+      <div class="big">${icon("check")}</div>
+      <p>${text}</p>
+      ${code ? `<div class="muted">Takip numaranız</div><div class="code">${code}</div>` : ""}
+      <a class="btn green block" href="${wa(waText)}" target="_blank" rel="noopener">${icon("message-circle")} WhatsApp ile de gönder</a>
+    </div>`);
+  }
+
+  function surveyForm(pkg = "") {
+    sheet.open("Ücretsiz Keşif", `
+      <form class="form" data-form="kesif">
+        <div class="list">
+          ${field("Mekân", select("mekan", ["Ev / Daire", "Müstakil Ev", "İşyeri / Dükkân", "Fabrika / Depo", "Site / Apartman"]))}
+          ${field("Sistem", `<select name="sistem" required>${["Kamera", "Alarm", "Kamera + Alarm", "Yangın Algılama"].map((o) => `<option ${o === pkg ? "selected" : ""}>${o}</option>`).join("")}</select>`)}
+          ${field("Paket", `<input name="paket" value="${esc(pkg)}" placeholder="Bilmiyorum">`)}
+          ${field("Ad Soyad", `<input name="ad" autocomplete="name" required>`)}
+          ${field("Telefon", `<input name="tel" type="tel" autocomplete="tel" required>`)}
+          ${field("Tarih", `<input name="tarih" type="date">`)}
+        </div>
+        <button class="btn block mt">${icon("calendar")} Randevu Oluştur</button>
+      </form>`);
+  }
+
+  // ---------- Router ----------
+  function render() {
+    const id = location.hash.slice(1) || "home";
+    const route = ROUTES.find((r) => r.id === id) || ROUTES[0];
+    $("#page").innerHTML = pages[route.id]();
+    $("#page").style.animation = "none"; void $("#page").offsetWidth; $("#page").style.animation = "";
+    $("#smallTitle").textContent = route.title;
+    document.title = `${route.id === "home" ? "" : route.title + " · "}${SITE.name}`;
+    document.querySelectorAll("[data-route]").forEach((b) => b.classList.toggle("active", b.dataset.route === route.id || (b.dataset.route === "daha" && !!route.more)));
+    window.scrollTo({ top: 0 });
+    bindSearch();
+  }
+
+  function bindSearch() {
+    const s = $("#shopSearch");
+    if (!s) return;
+    s.addEventListener("input", () => {
+      state.shopQuery = s.value;
+      const q = s.value.toLocaleLowerCase("tr");
+      const list = PRODUCTS.filter((p) => (state.shopCat === "all" || p.cat === state.shopCat) && p.title.toLocaleLowerCase("tr").includes(q));
+      $("#productGrid").innerHTML = list.length ? list.map(productCard).join("") : `<p class="muted">Sonuç bulunamadı.</p>`;
+    });
+  }
+
+  function buildNav() {
+    $("#tabbar").innerHTML = ROUTES.filter((r) => !r.more).map((r) => `<button class="tab" data-route="${r.id}">${icon(r.icon)}<span>${r.tab}</span></button>`).join("");
+    $("#sideNav").innerHTML = ROUTES.filter((r) => !r.hidden).map((r) => `<button class="side-item" data-route="${r.id}"><span class="ico" style="background:${r.color}">${icon(r.icon)}</span>${r.title}</button>`).join("");
+    document.querySelectorAll("[data-icon]").forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
+  }
+
+  // ---------- Olaylar ----------
+  document.addEventListener("click", (e) => {
+    const r = e.target.closest("[data-route]");
+    if (r) { location.hash = r.dataset.route; return; }
+    const go = e.target.closest("[data-go]");
+    if (go) {
+      location.hash = go.dataset.go;
+      if (go.dataset.anchor) setTimeout(() => {
+        const el = [...document.querySelectorAll(".pkg h3")].find((h) => h.textContent === go.dataset.anchor);
+        if (el) el.closest(".pkg").scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+      return;
+    }
+    const a = e.target.closest("[data-action]");
+    if (!a) return;
+    const act = a.dataset.action;
+    if (act === "mode") { state.shopMode = a.dataset.mode; render(); }
+    else if (act === "cat") { state.shopCat = a.dataset.cat; render(); }
+    else if (act === "sell") sheet.open("Cihazını Sat", sellForm());
+    else if (act === "survey") surveyForm(a.dataset.pkg);
+    else if (act === "whatsapp") window.open(wa("Merhaba, bilgi almak istiyorum."), "_blank");
+    else if (act === "ind-pick" || act === "scroll-talep") {
+      e.preventDefault();
+      const sel = $('select[name="hizmet"]'); if (sel && a.dataset.ind) sel.value = a.dataset.ind;
+      $("#endustri-talep").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (a.dataset.ind) toast(`${a.dataset.ind} seçildi`);
+    }
+    else if (act === "ders-pick" || act === "scroll-ders") {
+      e.preventDefault();
+      const sel = $('select[name="egitim"]'); if (sel && a.dataset.ders) sel.value = a.dataset.ders;
+      $("#ders-talep").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (a.dataset.ders) toast(`${a.dataset.ders} seçildi`);
+    }
+    else if (act === "pick-cat") {
+      const sel = $('select[name="cihaz"]'); if (sel) sel.value = a.dataset.cat;
+      $("#talep").scrollIntoView({ behavior: "smooth", block: "start" });
+      toast(`${a.dataset.cat} seçildi`);
+    } else if (act === "product") {
+      const p = PRODUCTS.find((x) => x.id == a.dataset.id);
+      sheet.open(p.title, `
+        <div class="detail-thumb" style="background:linear-gradient(135deg, ${p.color}, color-mix(in srgb, ${p.color} 55%, #000))">${icon(p.icon)}</div>
+        <div class="list">
+          ${row({ title: "Fiyat", val: `<b style="color:var(--text)">${tl(p.price)}</b>` })}
+          ${row({ title: "Durum", val: p.cond })}
+          ${row({ title: "Garanti", val: p.warranty })}
+          ${row({ title: "Test", val: "48 nokta kontrol edildi" })}
+        </div>
+        <a class="btn green block mt" target="_blank" rel="noopener" href="${wa(`Merhaba, "${p.title}" (${tl(p.price)}) ürünü hakkında bilgi almak istiyorum.`)}">${icon("message-circle")} WhatsApp'tan Sor</a>
+        <a class="btn tinted block mt" href="tel:${SITE.phone}">${icon("phone")} Ara</a>`);
+    }
+  });
+
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest("form[data-form]");
+    if (!f) return;
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    const code = "TS-" + Math.floor(100000 + Math.random() * 900000);
+    const type = f.dataset.form;
+    if (type === "servis") {
+      success("Talep alındı", `Teşekkürler ${esc(d.ad)}, teknisyenimiz kısa süre içinde sizi arayacak.`, code,
+        `Servis talebi ${code}\nCihaz: ${d.cihaz} ${d.marka}\nHizmet: ${d.hizmet}\nArıza: ${d.aciklama}\nAd: ${d.ad}\nTel: ${d.tel}\nAdres: ${d.adres}\nTarih: ${d.tarih}`);
+      f.reset();
+    } else if (type === "endustri") {
+      success("Talep alındı", `Teşekkürler ${esc(d.ad)}, teknik ekibimiz hemen sizinle iletişime geçecek.`, code,
+        `Endüstriyel servis ${code}\nHizmet: ${d.hizmet}\nAciliyet: ${d.aciliyet}\nFirma: ${d.firma}\nMakina: ${d.makina}\nAçıklama: ${d.aciklama}\nAd: ${d.ad}\nTel: ${d.tel}\nKonum: ${d.konum}`);
+      f.reset();
+    } else if (type === "direksiyon") {
+      success("Randevu talebi alındı", `Teşekkürler ${esc(d.ad)}, ders gün ve saatini teyit için sizi arayacağız.`, code,
+        `Direksiyon dersi ${code}\nEğitim: ${d.egitim}\nVites: ${d.vites}\nEhliyet: ${d.ehliyet}\nDers: ${d.ders}\nTarih: ${d.tarih} (${d.saat})\nAd: ${d.ad}\nTel: ${d.tel}\nİlçe: ${d.ilce}`);
+      f.reset();
+    } else if (type === "takip") {
+      sheet.open("Servis Durumu", `<div class="list">
+        ${row({ title: "Takip No", val: esc(d.kod.toUpperCase()) })}
+        ${row({ ico: "check", color: "#34c759", title: "Talep alındı" })}
+        ${row({ ico: "search", color: "#34c759", title: "Arıza tespiti yapıldı" })}
+        ${row({ ico: "wrench", color: "#ff9500", title: "Onarımda", sub: "Tahmini teslim: yarın" })}
+        ${row({ ico: "truck", color: "#8e8e93", title: "Teslim edilecek" })}
+      </div><p class="form-foot">Örnek görünüm — gerçek takip için bir sunucu bağlantısı eklenecek.</p>`);
+    } else if (type === "sat") {
+      success("Teklif talebi alındı", "1 saat içinde fiyat teklifimizi iletiyoruz.", code,
+        `Cihaz satış ${code}\n${d.cihaz}: ${d.model}\nDurum: ${d.durum}\nBeklenti: ${d.fiyat}\nAd: ${d.ad}\nTel: ${d.tel}`);
+    } else if (type === "kesif") {
+      success("Randevu talebi alındı", "Keşif günü ve saatini teyit için sizi arayacağız.", code,
+        `Keşif randevusu ${code}\nMekân: ${d.mekan}\nSistem: ${d.sistem}\nPaket: ${d.paket}\nAd: ${d.ad}\nTel: ${d.tel}\nTarih: ${d.tarih}`);
+    } else if (type === "iletisim") {
+      success("Mesajınız iletildi", "En kısa sürede dönüş yapacağız.", "",
+        `${d.konu}\n${d.mesaj}\n— ${d.ad} (${d.tel})`);
+      f.reset();
+    }
+  });
+
+  $("#sheetClose").addEventListener("click", sheet.close);
+  $("#sheetBackdrop").addEventListener("click", (e) => { if (e.target.id === "sheetBackdrop") sheet.close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") sheet.close(); });
+  window.addEventListener("scroll", () => $("#topbar").classList.toggle("scrolled", scrollY > 30), { passive: true });
+  window.addEventListener("hashchange", render);
+
+  buildNav();
+  render();
+})();
