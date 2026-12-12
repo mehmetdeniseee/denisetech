@@ -23,22 +23,6 @@
     "guncelleme": "2026-12-12T18:20"
   },
   {
-    "id": "3",
-    "cat": "beyaz",
-    "icon": "washing-machine",
-    "color": "#007aff",
-    "title": "Bosch 9 kg Çamaşır Makinesi",
-    "cond": "Çok İyi",
-    "price": 9800,
-    "warranty": "1 yıl garanti",
-    "ozellikler": [],
-    "aciklama": "",
-    "resimler": [],
-    "satildi": false,
-    "gizli": false,
-    "eklenme": "2026-01-01"
-  },
-  {
     "id": "4",
     "cat": "tv",
     "icon": "tv",
