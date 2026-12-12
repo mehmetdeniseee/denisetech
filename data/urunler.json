@@ -60,15 +60,16 @@
     "icon": "cctv",
     "color": "#ff3b30",
     "title": "Hikvision 4'lü Kamera Seti",
-    "cond": "Yeni Gibi",
-    "price": 6400,
+    "cond": "Sıfır Gibi",
+    "price": 20000,
     "warranty": "1 yıl garanti",
     "ozellikler": [],
     "aciklama": "",
     "resimler": [],
     "satildi": false,
     "gizli": false,
-    "eklenme": "2026-01-01"
+    "eklenme": "2026-01-01",
+    "guncelleme": "2026-12-12T18:49"
   },
   {
     "id": "7",
