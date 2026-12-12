@@ -7,7 +7,7 @@ window.SITE = {
   email: "mehmetdeniseee@gmail.com",
   formEmail: "mehmetdeniseee@gmail.com", // formlar bu adrese e-posta olarak gelir (FormSubmit)
   web3formsKey: "bd888afd-db2f-4c2c-8fae-bc44bb2eaf72", // Web3Forms erişim anahtarı girilirse formlar onunla gönderilir
-  address: "Örnek Mah. Teknik Sok. No:1, İstanbul",
+  address: "Gebze / Kocaeli",
   hours: [["Normal çalışma (her gün)", "08:00 – 20:00"], ["Acil servis", "7/24"]],
 };
 

@@ -11,7 +11,7 @@
     { id: "endustri", title: "Makina & Otomasyon", tab: "Endüstri", icon: "factory", color: "#636366" },
     { id: "ikinci-el", title: "2. El Alım Satım", tab: "2. El", icon: "recycle", color: "#34c759", more: true },
     { id: "guvenlik", title: "Güvenlik & Yangın", tab: "Güvenlik", icon: "cctv", color: "#ff3b30" },
-    { id: "direksiyon", title: "Özel Direksiyon Eğitimi", tab: "Direksiyon", icon: "steering-wheel", color: "#ff2d55", more: true },
+    { id: "direksiyon", title: "Özel Direksiyon Eğitimi", tab: "Direksiyon Eğitimi", icon: "steering-wheel", color: "#ff2d55", more: true },
     { id: "iletisim", title: "İletişim", tab: "İletişim", icon: "message-circle", color: "#5856d6", more: true },
     { id: "daha", title: "Daha Fazla", tab: "Daha Fazla", icon: "ellipsis", color: "#8e8e93", hidden: true },
   ];
@@ -74,14 +74,14 @@
           <button class="round-btn" data-action="prefs" aria-label="Tema: açık / koyu">${icon(themeIcon())}</button>
         </div>
       </div>
-      <p class="subtitle">Makina, otomasyon, 3D modelleme & baskı, bilgi işlem, güvenlik, yangın sistemleri ve özel direksiyon eğitimi. Yerinde 7/24 servis.</p>
+      <p class="subtitle">Makina, otomasyon, 3D modelleme & baskı, bilgi işlem, güvenlik, yangın sistemleri ve özel direksiyon eğitimi. Yerinde 7/24 servis, adreste müdahale.</p>
       <div class="quick">
         <button data-go="servis"><span class="ico" style="background:#ff9500">${icon("wrench")}</span>Arıza Bildir</button>
         <button data-go="endustri"><span class="ico" style="background:#636366">${icon("cog")}</span>Makina & PLC</button>
         <button data-go="endustri" data-anchor="3D Baskı"><span class="ico" style="background:#30b0c7">${icon("printer")}</span>3D Baskı</button>
         <button data-action="survey" data-pkg="Kamera"><span class="ico" style="background:#ff3b30">${icon("cctv")}</span>Kamera</button>
         <button data-action="survey" data-pkg="Yangın Algılama"><span class="ico" style="background:#ff6a00">${icon("flame")}</span>Yangın</button>
-        <button data-go="direksiyon"><span class="ico" style="background:#ff2d55">${icon("steering-wheel")}</span>Direksiyon</button>
+        <button data-go="direksiyon"><span class="ico" style="background:#ff2d55">${icon("steering-wheel")}</span>Direksiyon Eğitimi</button>
         <button data-go="ikinci-el"><span class="ico" style="background:#34c759">${icon("recycle")}</span>2. El</button>
         <button data-action="whatsapp"><span class="ico" style="background:#25d366">${icon("message-circle")}</span>WhatsApp</button>
       </div>
@@ -89,7 +89,7 @@
         <div class="hero-art">${icon("wrench")}</div>
         <span class="pill">${icon("timer")} Yerinde 7/24 Servis</span>
         <h2>Arızanızı bildirin,<br>7/24 yerinde servis.</h2>
-        <p>Makina, PLC otomasyon, 3D baskı, bilgi işlem, güvenlik ve yangın sistemlerinde gece gündüz yerinde müdahale. Ücretsiz arıza tespiti.</p>
+        <p>Makina, PLC otomasyon, 3D baskı, bilgi işlem, güvenlik ve yangın sistemlerinde gece gündüz adreste müdahale. Ücretsiz arıza tespiti.</p>
         <div class="hero-actions">
           <a class="btn white" href="#servis">${icon("wrench")} Servis Talebi</a>
           <a class="btn glass" href="tel:${SITE.phone}">${icon("phone")} Hemen Ara</a>
@@ -100,7 +100,7 @@
       <div class="stats">
         <div class="card stat"><b>26+</b><span>Yıllık tecrübe</span></div>
         <div class="card stat"><b>1.500+</b><span>Onarılan cihaz</span></div>
-        <div class="card stat"><b>7/24</b><span>Yerinde servis</span></div>
+        <div class="card stat"><b>7/24</b><span>Adreste müdahale</span></div>
       </div>
 
       <h2 class="section-title">Hizmetlerimiz</h2>
@@ -127,7 +127,7 @@
       <div class="list">
         ${row({ ico: "badge-check", color: "#34c759", title: "Garantili işçilik", sub: "Tüm onarımlarda 6 ay – 2 yıl garanti" })}
         ${row({ ico: "truck", color: "#007aff", title: "Ücretsiz alım & teslim", sub: "Şehir içi kapıdan kapıya" })}
-        ${row({ ico: "timer", color: "#ff9500", title: "Yerinde 7/24 servis", sub: "Gece, hafta sonu, bayram fark etmez" })}
+        ${row({ ico: "timer", color: "#ff9500", title: "Yerinde 7/24 servis", sub: "Adreste müdahale; gece, hafta sonu, bayram fark etmez" })}
         ${row({ ico: "lock", color: "#5856d6", title: "Orijinal parça", sub: "Faturalı ve şeffaf fiyat" })}
       </div>
 
@@ -137,7 +137,7 @@
       </div>`,
 
     servis: () => `
-      ${header("Teknik Servis", "Yerinde 7/24 servis. Hangi cihazınız arızalı? Kategori seçin veya formu doldurun.")}
+      ${header("Teknik Servis", "Yerinde 7/24 servis, adreste müdahale. Hangi cihazınız arızalı? Kategori seçin veya formu doldurun.")}
       <div class="grid">${SERVICE_CATEGORIES.map((c) => `
         <button class="card tile" data-action="pick-cat" data-cat="${c.title}">
           <span class="ico" style="background:${c.color}">${icon(c.icon)}</span><strong>${c.title}</strong><span class="d">${c.desc}</span>
@@ -191,7 +191,7 @@
       </div>`,
 
     endustri: () => `
-      ${header("Makina & Otomasyon", "Makina tasarım, 3D modelleme ve baskı, tamir, PLC otomasyon ve arıza tespit. Yerinde 7/24 servis.")}
+      ${header("Makina & Otomasyon", "Makina tasarım, 3D modelleme ve baskı, tamir, PLC otomasyon ve arıza tespit. Yerinde 7/24 servis, adreste müdahale.")}
       <section class="hero">
         <div class="hero-art">${icon("factory")}</div>
         <span class="pill">${icon("timer")} Hat durursa 7/24 yanınızdayız</span>
@@ -275,7 +275,7 @@
         ${row({ ico: "bell-ring", color: "#ff9500", title: "Anlık bildirim", sub: "Hareket algılandığında telefona uyarı" })}
         ${row({ ico: "cpu", color: "#34c759", title: "Yapay zekâ algılama", sub: "İnsan / araç ayrımı, yanlış alarm yok" })}
         ${row({ ico: "flame", color: "#ff6a00", title: "Yangın algılama", sub: "Duman, ısı, gaz dedektörü ve yangın paneli" })}
-        ${row({ ico: "headset", color: "#ff3b30", title: "Yerinde 7/24 servis", sub: "Arıza durumunda gece gündüz müdahale" })}
+        ${row({ ico: "headset", color: "#ff3b30", title: "Yerinde 7/24 servis", sub: "Arıza durumunda gece gündüz adreste müdahale" })}
       </div>`,
 
     direksiyon: () => `
@@ -340,11 +340,11 @@
       ${prefsPanel()}
       <div class="about card mt">
         <img src="img/logo.svg" alt="" width="56" height="56">
-        <div><strong>DeniseTech Bilişim Hizmetleri</strong><small>Yerinde 7/24 servis</small></div>
+        <div><strong>DeniseTech Bilişim Hizmetleri</strong><small>Yerinde servis · adreste müdahale</small></div>
       </div>`,
 
     iletisim: () => `
-      ${header("İletişim", "Yerinde 7/24 servis. Bize en hızlı telefon ve WhatsApp ile ulaşırsınız.")}
+      ${header("İletişim", "Yerinde 7/24 servis, adreste müdahale. Bize en hızlı telefon ve WhatsApp ile ulaşırsınız.")}
       <div class="two-col">
         <div>
           <div class="map">${icon("map-pin")}</div>
