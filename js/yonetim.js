@@ -43,12 +43,13 @@
       body: opt.body ? JSON.stringify(opt.body) : undefined,
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error(j.message || "HTTP " + r.status); e.status = r.status; throw e; }
+    if (!r.ok) { const e = new Error(j.message || "HTTP " + r.status); e.status = r.status; e.adim = (opt.method || "GET") + " " + yol.split("?")[0]; throw e; }
     return j;
   }
-  const hataMetni = (e) => e.status === 401 ? "GitHub anahtarı geçersiz veya süresi dolmuş. Yeni anahtar girin."
-    : e.status === 403 || e.status === 404 ? "Anahtarın bu depoya yazma izni yok (Contents: Read and write, depo: denisetech)."
-    : e.status === 409 ? "Aynı anda başka bir değişiklik yapıldı, tekrar deneyin." : "Bağlantı hatası: " + e.message;
+  const hataMetni = (e) => (e.status === 401 ? "GitHub anahtarı geçersiz veya süresi dolmuş. Yeni anahtar girin."
+    : e.status === 403 || e.status === 404 ? "Anahtarın bu depoya yazma izni yok. GitHub → Settings → Personal access tokens → anahtar → Edit: depo “denisetech”, Contents: “Read and write” → Update."
+    : e.status === 409 ? "Aynı anda başka bir değişiklik yapıldı, tekrar deneyin." : "Bağlantı hatası.")
+    + (e.message ? "\n\nGitHub yanıtı (" + (e.status || "-") + "): " + e.message + (e.adim ? "\nAdım: " + e.adim : "") : "");
 
   // ---------- Akış ----------
   function basla() {
