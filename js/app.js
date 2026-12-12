@@ -667,6 +667,20 @@
   window.addEventListener("hashchange", render);
   window.addEventListener("popstate", render);
 
+  // 3D kutucuklar: fare ile hafif eğilme (dokunmatikte basınca içeri göçme CSS'te)
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let tilted = null;
+    document.addEventListener("pointermove", (e) => {
+      const t = e.target.closest(".quick button, .tile");
+      if (tilted && tilted !== t) { tilted.style.removeProperty("--rx"); tilted.style.removeProperty("--ry"); }
+      tilted = t;
+      if (!t) return;
+      const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      t.style.setProperty("--rx", (-y * 14).toFixed(1) + "deg");
+      t.style.setProperty("--ry", (x * 14).toFixed(1) + "deg");
+    }, { passive: true });
+  }
+
   applyPrefs();
   buildNav();
   render();

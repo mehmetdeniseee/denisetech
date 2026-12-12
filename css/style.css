@@ -488,3 +488,41 @@ a.card, a.tile { color: inherit; }
   :where(:root:not([data-view="mobile"])) .head-actions { order: 0; width: auto; margin: 0 0 0 auto; }
   :where(:root:not([data-view="mobile"])) .round-btn { width: 42px; height: 42px; font-size: 20px; }
 }
+
+/* ---------- 3D kutucuklar (ana sayfa hızlı menü + hizmet kartları) ---------- */
+:root { --edge: #e0a800; --edge-shadow: rgba(120, 80, 0, .28); --sheen: rgba(255, 255, 255, .85); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --edge: #0c0c0d; --edge-shadow: rgba(0, 0, 0, .55); --sheen: rgba(255, 255, 255, .14); } }
+:root[data-theme="dark"] { --edge: #0c0c0d; --edge-shadow: rgba(0, 0, 0, .55); --sheen: rgba(255, 255, 255, .14); }
+
+.quick { perspective: 900px; }
+.tiles, .page .grid { perspective: 1100px; }
+.quick button, .tile {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px));
+  background-image: linear-gradient(180deg, var(--sheen) 0%, rgba(255, 255, 255, 0) 55%);
+  box-shadow:
+    inset 0 1px 0 var(--sheen),            /* üst parlak kenar */
+    0 6px 0 var(--edge),                    /* kutunun kalınlığı */
+    0 7px 0 var(--edge-shadow),
+    0 14px 22px var(--edge-shadow);         /* zemine düşen gölge */
+  margin-bottom: 6px;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s;
+  will-change: transform;
+}
+.quick button:hover, .tile:hover { --ty: -3px; }
+.quick button:active, .tile:active {
+  --ty: 5px;
+  box-shadow: inset 0 1px 0 var(--sheen), 0 1px 0 var(--edge), 0 2px 0 var(--edge-shadow), 0 4px 8px var(--edge-shadow);
+}
+/* Parlak, kabarık ikonlar */
+.quick .ico, .tile .ico {
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, .22) 100%) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .7), inset 0 -3px 5px rgba(0, 0, 0, .22), 0 5px 10px rgba(0, 0, 0, .25);
+  transform: translateZ(24px);
+}
+.quick .ico .i, .tile .ico .i { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.quick button > :not(.ico), .tile > :not(.ico) { transform: translateZ(12px); }
+@media (prefers-reduced-motion: reduce) {
+  .quick button, .tile { transition: none; transform: none; }
+}
