@@ -16,6 +16,29 @@
     { id: "daha", title: "Daha Fazla", tab: "Daha Fazla", icon: "ellipsis", color: "#8e8e93", hidden: true },
   ];
 
+  // ---------- Adresler: her sayfanın kendi URL'si (SEO) ----------
+  // Yayında /servis/, /direksiyon/ gibi gerçek adresler; tek dosya önizlemede (file://) #servis.
+  const PATH_NAV = location.protocol !== "file:";
+  const baseEl = document.querySelector("base");
+  const ROOT = new URL(baseEl ? baseEl.getAttribute("href") : "./", location.href).href;
+  if (PATH_NAV) { const b = document.querySelector("base") || document.head.appendChild(document.createElement("base")); b.href = ROOT; }
+  const isRoute = (id) => ROUTES.some((r) => r.id === id);
+  const link = (id) => (PATH_NAV ? (id === "home" ? "./" : id + "/") : "#" + id);
+  function currentId() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (isRoute(h)) return h;
+    if (!PATH_NAV) return "home";
+    const rel = location.href.split(/[?#]/)[0].startsWith(ROOT) ? location.href.split(/[?#]/)[0].slice(ROOT.length) : "";
+    const seg = decodeURIComponent(rel.replace(/index\.html$/, "").replace(/\/+$/, ""));
+    return isRoute(seg) ? seg : "home";
+  }
+  function nav(id) {
+    if (!PATH_NAV) { location.hash = id; return; }
+    const url = new URL(link(id), ROOT).href;
+    if (url !== location.href) history.pushState(null, "", url);
+    render();
+  }
+
   const state = { shopMode: "buy", shopCat: "all", shopQuery: "" };
 
   // ---------- Görünüm & tema tercihleri ----------
@@ -91,7 +114,7 @@
         <h2>Arızanızı bildirin,<br>7/24 yerinde servis.</h2>
         <p>Makina, PLC otomasyon, 3D baskı, bilgi işlem, güvenlik ve yangın sistemlerinde gece gündüz adreste müdahale. Ücretsiz arıza tespiti.</p>
         <div class="hero-actions">
-          <a class="btn white" href="#servis">${icon("wrench")} Servis Talebi</a>
+          <a class="btn white" href="${link("servis")}">${icon("wrench")} Servis Talebi</a>
           <a class="btn glass" href="tel:${SITE.phone}">${icon("phone")} Hemen Ara</a>
         </div>
       </section>
@@ -105,22 +128,22 @@
 
       <h2 class="section-title">Hizmetlerimiz</h2>
       <div class="grid">
-        <a class="card tile" href="#servis"><span class="ico" style="background:#ff9500">${icon("wrench")}</span><strong>Teknik Servis</strong><span class="d">Cihaz onarım, bakım ve parça değişimi</span></a>
-        <a class="card tile" href="#endustri"><span class="ico" style="background:#007aff">${icon("drafting-compass")}</span><strong>Makina Tasarım</strong><span class="d">2D/3D CAD, imalat resmi, revizyon</span></a>
-        <a class="card tile" href="#endustri"><span class="ico" style="background:#636366">${icon("cog")}</span><strong>Makina Tamir & Servis</strong><span class="d">Mekanik, hidrolik, pnömatik arıza</span></a>
-        <a class="card tile" href="#endustri"><span class="ico" style="background:#34c759">${icon("circuit-board")}</span><strong>PLC Otomasyon</strong><span class="d">Yazılım, HMI ve arıza tespit</span></a>
-        <a class="card tile" href="#servis"><span class="ico" style="background:#5856d6">${icon("network")}</span><strong>Bilgi İşlem & Network</strong><span class="d">Ağ kurulumu, sunucu, servis</span></a>
-        <a class="card tile" href="#guvenlik"><span class="ico" style="background:#ff3b30">${icon("cctv")}</span><strong>Kamera Sistemleri</strong><span class="d">Ev ve işyeri güvenlik kamerası</span></a>
-        <a class="card tile" href="#guvenlik"><span class="ico" style="background:#af52de">${icon("siren")}</span><strong>Alarm Sistemleri</strong><span class="d">Kablosuz akıllı alarm kurulumu</span></a>
-        <a class="card tile" href="#guvenlik"><span class="ico" style="background:#ff6a00">${icon("flame")}</span><strong>Yangın Algılama</strong><span class="d">Panel, dedektör, test ve bakım</span></a>
-        <a class="card tile" href="#ikinci-el"><span class="ico" style="background:#30b0c7">${icon("recycle")}</span><strong>2. El Alım Satım</strong><span class="d">Garantili, test edilmiş cihazlar</span></a>
-        <a class="card tile" href="#servis"><span class="ico" style="background:#30b0c7">${icon("printer")}</span><strong>3D Modelleme & Baskı</strong><span class="d">Tasarım, prototip, yedek parça</span></a>
-        <a class="card tile" href="#direksiyon"><span class="ico" style="background:#ff2d55">${icon("steering-wheel")}</span><strong>Özel Direksiyon Eğitimi</strong><span class="d">Birebir eğitmen, esnek saatler</span></a>
-        <a class="card tile" href="#servis"><span class="ico" style="background:#a2845e">${icon("settings")}</span><strong>Periyodik Bakım</strong><span class="d">Planlı bakım sözleşmeleri</span></a>
+        <a class="card tile" href="${link("servis")}"><span class="ico" style="background:#ff9500">${icon("wrench")}</span><strong>Teknik Servis</strong><span class="d">Cihaz onarım, bakım ve parça değişimi</span></a>
+        <a class="card tile" href="${link("endustri")}"><span class="ico" style="background:#007aff">${icon("drafting-compass")}</span><strong>Makina Tasarım</strong><span class="d">2D/3D CAD, imalat resmi, revizyon</span></a>
+        <a class="card tile" href="${link("endustri")}"><span class="ico" style="background:#636366">${icon("cog")}</span><strong>Makina Tamir & Servis</strong><span class="d">Mekanik, hidrolik, pnömatik arıza</span></a>
+        <a class="card tile" href="${link("endustri")}"><span class="ico" style="background:#34c759">${icon("circuit-board")}</span><strong>PLC Otomasyon</strong><span class="d">Yazılım, HMI ve arıza tespit</span></a>
+        <a class="card tile" href="${link("servis")}"><span class="ico" style="background:#5856d6">${icon("network")}</span><strong>Bilgi İşlem & Network</strong><span class="d">Ağ kurulumu, sunucu, servis</span></a>
+        <a class="card tile" href="${link("guvenlik")}"><span class="ico" style="background:#ff3b30">${icon("cctv")}</span><strong>Kamera Sistemleri</strong><span class="d">Ev ve işyeri güvenlik kamerası</span></a>
+        <a class="card tile" href="${link("guvenlik")}"><span class="ico" style="background:#af52de">${icon("siren")}</span><strong>Alarm Sistemleri</strong><span class="d">Kablosuz akıllı alarm kurulumu</span></a>
+        <a class="card tile" href="${link("guvenlik")}"><span class="ico" style="background:#ff6a00">${icon("flame")}</span><strong>Yangın Algılama</strong><span class="d">Panel, dedektör, test ve bakım</span></a>
+        <a class="card tile" href="${link("ikinci-el")}"><span class="ico" style="background:#30b0c7">${icon("recycle")}</span><strong>2. El Alım Satım</strong><span class="d">Garantili, test edilmiş cihazlar</span></a>
+        <a class="card tile" href="${link("servis")}"><span class="ico" style="background:#30b0c7">${icon("printer")}</span><strong>3D Modelleme & Baskı</strong><span class="d">Tasarım, prototip, yedek parça</span></a>
+        <a class="card tile" href="${link("direksiyon")}"><span class="ico" style="background:#ff2d55">${icon("steering-wheel")}</span><strong>Özel Direksiyon Eğitimi</strong><span class="d">Birebir eğitmen, esnek saatler</span></a>
+        <a class="card tile" href="${link("servis")}"><span class="ico" style="background:#a2845e">${icon("settings")}</span><strong>Periyodik Bakım</strong><span class="d">Planlı bakım sözleşmeleri</span></a>
       </div>
 
 
-      <h2 class="section-title">Vitrindekiler <a href="#ikinci-el">Tümü</a></h2>
+      <h2 class="section-title">Vitrindekiler <a href="${link("ikinci-el")}">Tümü</a></h2>
       <div class="grid products">${PRODUCTS.slice(0, 4).map(productCard).join("")}</div>
 
       <h2 class="section-title">Neden biz?</h2>
@@ -330,7 +353,7 @@
 
     daha: () => `
       ${header("Daha Fazla")}
-      <div class="list">${ROUTES.filter((r) => r.more).map((r) => row({ ico: r.icon, color: r.color, title: r.title, href: "#" + r.id })).join("")}</div>
+      <div class="list">${ROUTES.filter((r) => r.more).map((r) => row({ ico: r.icon, color: r.color, title: r.title, href: link(r.id) })).join("")}</div>
       <p class="group-label">Hızlı iletişim</p>
       <div class="list">
         ${row({ ico: "phone", color: "#34c759", title: "Ara", val: SITE.phoneText, href: `tel:${SITE.phone}` })}
@@ -456,12 +479,16 @@
 
   // ---------- Router ----------
   function render() {
-    const id = location.hash.slice(1) || "home";
+    const id = currentId();
     const route = ROUTES.find((r) => r.id === id) || ROUTES[0];
+    if (PATH_NAV && isRoute(decodeURIComponent(location.hash.slice(1)))) history.replaceState(null, "", new URL(link(route.id), ROOT).href);
     $("#page").innerHTML = pages[route.id]();
     $("#page").style.animation = "none"; void $("#page").offsetWidth; $("#page").style.animation = "";
     $("#smallTitle").textContent = route.title;
-    document.title = route.id === "home" ? "DeniseTech Bilişim Hizmetleri | Yerinde 7/24 Teknik Servis" : `${route.title} · ${SITE.name}`;
+    const seo = (window.SEO || {})[route.id] || {};
+    document.title = seo.title || `${route.title} · ${SITE.name}`;
+    const md = document.querySelector('meta[name="description"]'); if (md && seo.desc) md.content = seo.desc;
+    const cn = document.querySelector('link[rel="canonical"]'); if (cn && SITE.url) cn.href = SITE.url + (route.id === "home" ? "" : route.id + "/");
     document.querySelectorAll("[data-route]").forEach((b) => b.classList.toggle("active", b.dataset.route === route.id || (b.dataset.route === "daha" && !!route.more)));
     window.scrollTo({ top: 0 });
     bindSearch();
@@ -487,10 +514,17 @@
   // ---------- Olaylar ----------
   document.addEventListener("click", (e) => {
     const r = e.target.closest("[data-route]");
-    if (r) { location.hash = r.dataset.route; return; }
+    if (r) { nav(r.dataset.route); return; }
+    const ln = e.target.closest("a[href]");
+    if (ln && PATH_NAV && !e.ctrlKey && !e.metaKey && !e.shiftKey && ln.target !== "_blank" && ln.href.startsWith(ROOT)) {
+      const rel = ln.href.split(/[?#]/)[0].slice(ROOT.length).replace(/index\.html$/, "").replace(/\/+$/, "");
+      const hid = ln.href.includes("#") ? ln.href.split("#")[1] : "";
+      const id = rel === "" && !hid ? "home" : isRoute(rel) ? rel : isRoute(hid) && rel === "" ? hid : null;
+      if (id) { e.preventDefault(); nav(id); return; }
+    }
     const go = e.target.closest("[data-go]");
     if (go) {
-      location.hash = go.dataset.go;
+      nav(go.dataset.go);
       if (go.dataset.anchor) setTimeout(() => {
         const el = [...document.querySelectorAll(".pkg h3")].find((h) => h.textContent === go.dataset.anchor);
         if (el) el.closest(".pkg").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -631,6 +665,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") sheet.close(); });
   window.addEventListener("scroll", () => $("#topbar").classList.toggle("scrolled", scrollY > 30), { passive: true });
   window.addEventListener("hashchange", render);
+  window.addEventListener("popstate", render);
 
   applyPrefs();
   buildNav();

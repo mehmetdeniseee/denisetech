@@ -8,7 +8,27 @@ window.SITE = {
   formEmail: "mehmetdeniseee@gmail.com", // formlar bu adrese e-posta olarak gelir (FormSubmit)
   web3formsKey: "bd888afd-db2f-4c2c-8fae-bc44bb2eaf72", // Web3Forms erişim anahtarı girilirse formlar onunla gönderilir
   address: "Gebze / Kocaeli",
+  url: "https://mehmetdeniseee.github.io/denisetech/", // sitenin yayın adresi (alan adı alınırsa değiştirin)
   hours: [["Normal çalışma (her gün)", "08:00 – 20:00"], ["Acil servis", "7/24"]],
+};
+
+// Google'da görünecek sayfa başlıkları ve açıklamaları (her sayfanın kendi adresi var: /servis/, /direksiyon/ ...)
+window.SEO = {
+  home: { title: "DeniseTech Bilişim Hizmetleri | Gebze Kocaeli Yerinde 7/24 Teknik Servis",
+    desc: "Gebze ve Kocaeli'de yerinde 7/24 teknik servis, adreste müdahale. Makina tamir ve tasarım, PLC otomasyon, 3D baskı, kamera, alarm, yangın algılama, network ve özel direksiyon eğitimi. 0544 478 17 99" },
+  servis: { title: "Teknik Servis Gebze Kocaeli | Yerinde 7/24 Arıza ve Bakım – DeniseTech",
+    desc: "Gebze ve Kocaeli'de yerinde teknik servis: cihaz arıza, onarım, periyodik bakım, bilgi işlem ve network kurulumu. Adreste müdahale, acil servis 7/24. Hemen servis talebi oluşturun." },
+  endustri: { title: "Makina Tamir, Makina Tasarım ve PLC Otomasyon Gebze Kocaeli – DeniseTech",
+    desc: "Gebze ve Kocaeli'de makina tamir ve servis, makina tasarım, PLC otomasyon yazılımı ve arıza tespiti, 3D modelleme ve 3D baskı. Üretim hattınız durmasın: 7/24 adreste müdahale." },
+  guvenlik: { title: "Kamera, Alarm ve Yangın Algılama Sistemleri Gebze Kocaeli – DeniseTech",
+    desc: "Gebze ve Kocaeli'de güvenlik kamerası, akıllı alarm ve yangın algılama sistemleri kurulumu, bakımı ve servisi. Ev ve işyeri için ücretsiz keşif randevusu." },
+  "ikinci-el": { title: "2. El Cihaz Alım Satım Gebze Kocaeli – DeniseTech",
+    desc: "Gebze ve Kocaeli'de test edilmiş, garantili 2. el cihaz satışı. Cihazınızı bize satın: hızlı değerleme ve yerinde alım." },
+  direksiyon: { title: "Özel Direksiyon Eğitimi Gebze Kocaeli | Birebir Ders – DeniseTech",
+    desc: "Gebze ve Kocaeli'de özel direksiyon eğitimi: trafiğe alışma, park ve manevra, sınav öncesi pratik, otomatik vites ve uzun yol. Birebir eğitmen, esnek saatler." },
+  iletisim: { title: "İletişim | DeniseTech Bilişim Hizmetleri Gebze Kocaeli",
+    desc: "DeniseTech Bilişim Hizmetleri iletişim: 0544 478 17 99, WhatsApp. Gebze / Kocaeli. Normal çalışma 08:00 – 20:00, acil servis 7/24." },
+  daha: { title: "Daha Fazla – DeniseTech", noindex: true },
 };
 
 window.SERVICE_CATEGORIES = [

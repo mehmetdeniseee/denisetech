@@ -6,3 +6,12 @@ bilgi işlem & network, kamera / alarm / yangın algılama, 2. el alım satım, 
 - Firma bilgileri, ürünler, paketler: `js/data.js`
 - Sayfalar: `js/app.js` · Tasarım: `css/style.css` · Logo: `img/`
 - İkonlar: [Lucide](https://github.com/lucide-icons/lucide) (ISC lisansı)
+
+## Sayfalar ve Google
+Her bölümün kendi adresi var (`/servis/`, `/endustri/`, `/guvenlik/`, `/ikinci-el/`, `/direksiyon/`, `/iletisim/`).
+Sayfa başlıkları ve Google açıklamaları `js/data.js` içindeki `window.SEO` bölümünde.
+`index.html`, `css/` veya `js/` değiştirdikten sonra sayfaları ve `sitemap.xml`'i yeniden üretin:
+
+```bash
+node tools/sayfalari-olustur.js
+```
