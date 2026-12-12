@@ -4,16 +4,23 @@
     "cat": "pc",
     "icon": "laptop",
     "color": "#34c759",
-    "title": "Lenovo ThinkPad T14 i5 16GB",
-    "cond": "İyi",
-    "price": 14900,
+    "title": "Hp Victus Ryzen  7 3050 ti",
+    "cond": "Sıfır Gibi",
+    "price": 32000,
     "warranty": "6 ay garanti",
-    "ozellikler": [],
+    "ozellikler": [
+      "Ryzen 5 5600h",
+      "1tb Nvme ssd",
+      "32gb ddr4 3200 ram",
+      "16.1 144hz ekran",
+      "sarjı 2 saat"
+    ],
     "aciklama": "",
     "resimler": [],
     "satildi": false,
     "gizli": false,
-    "eklenme": "2026-01-01"
+    "eklenme": "2026-01-01",
+    "guncelleme": "2026-12-12T18:20"
   },
   {
     "id": "3",
