@@ -544,13 +544,49 @@
     }
   });
 
-  document.addEventListener("submit", (e) => {
+  // ---------- Formları e-posta ile gönder (FormSubmit) ----------
+  const FORM_TITLES = {
+    servis: "Servis Talebi", endustri: "Endüstriyel Servis Talebi", sat: "2. El Satış Teklifi",
+    kesif: "Güvenlik / Yangın Keşif Randevusu", direksiyon: "Direksiyon Dersi Randevusu", iletisim: "İletişim Mesajı",
+  };
+  async function sendMail(f, type, code) {
+    const data = { _subject: `${FORM_TITLES[type]} – ${code}`, _template: "table", _captcha: "false",
+      "Form": FORM_TITLES[type], "Takip No": code };
+    f.querySelectorAll(".field").forEach((fd) => {
+      const l = fd.querySelector("label"), el = fd.querySelector("input, select, textarea");
+      if (l && el) data[l.textContent.trim()] = el.value || "-";
+    });
+    data["Gönderim zamanı"] = new Date().toLocaleString("tr-TR");
+    try {
+      const r = await fetch(`https://formsubmit.co/ajax/${SITE.formEmail}`, {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data),
+      });
+      const j = await r.json().catch(() => ({}));
+      return { ok: r.ok && String(j.success) !== "false", msg: j.message || "" };
+    } catch (err) { return { ok: false, msg: "" }; }
+  }
+
+  document.addEventListener("submit", async (e) => {
     const f = e.target.closest("form[data-form]");
     if (!f) return;
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f));
     const code = "TS-" + Math.floor(100000 + Math.random() * 900000);
     const type = f.dataset.form;
+    if (FORM_TITLES[type]) {
+      const btn = f.querySelector("button:not([type=button])");
+      const label = btn.innerHTML; btn.disabled = true; btn.innerHTML = "Gönderiliyor…";
+      const res = await sendMail(f, type, code);
+      btn.disabled = false; btn.innerHTML = label;
+      if (!res.ok) {
+        sheet.open("Gönderilemedi", `<div class="success">
+          <p>${/activat/i.test(res.msg) ? "Form e-postası henüz etkinleştirilmedi." : "Bağlantı sorunu nedeniyle talebiniz gönderilemedi."}
+          Lütfen bize telefon veya WhatsApp ile ulaşın.</p>
+          <a class="btn green block" href="${wa(FORM_TITLES[type] + " – " + code)}" target="_blank" rel="noopener">${icon("message-circle")} WhatsApp</a>
+          <a class="btn tinted block mt" href="tel:${SITE.phone}">${icon("phone")} ${SITE.phoneText}</a></div>`);
+        return;
+      }
+    }
     if (type === "servis") {
       success("Talep alındı", `Teşekkürler ${esc(d.ad)}, teknisyenimiz kısa süre içinde sizi arayacak.`, code,
         `Servis talebi ${code}\nCihaz: ${d.cihaz} ${d.marka}\nHizmet: ${d.hizmet}\nArıza: ${d.aciklama}\nAd: ${d.ad}\nTel: ${d.tel}\nAdres: ${d.adres}\nTarih: ${d.tarih}`);
