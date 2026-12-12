@@ -97,7 +97,7 @@
           <button class="round-btn" data-action="prefs" aria-label="Tema: açık / koyu">${icon(themeIcon())}</button>
         </div>
       </div>
-      <p class="subtitle">Makina, otomasyon, 3D modelleme & baskı, bilgi işlem, güvenlik, yangın sistemleri ve özel direksiyon eğitimi. Yerinde 7/24 servis, adreste müdahale.</p>
+      <p class="subtitle">Bilgisayar & laptop servis, parça değişimi, yazılım çözümleri, makina, otomasyon, 3D modelleme & baskı, bilgi işlem, güvenlik, yangın sistemleri ve özel direksiyon eğitimi. Yerinde 7/24 servis, adreste müdahale.</p>
       <div class="quick">
         <button data-go="servis"><span class="ico" style="background:#ff9500">${icon("wrench")}</span><b class="ql">Arıza Bildir</b></button>
         <button data-go="endustri"><span class="ico" style="background:#636366">${icon("cog")}</span><b class="ql">Makina & PLC</b></button>
@@ -112,7 +112,7 @@
         <div class="hero-art">${icon("wrench")}</div>
         <span class="pill">${icon("timer")} Yerinde 7/24 Servis</span>
         <h2>Arızanızı bildirin,<br>7/24 yerinde servis.</h2>
-        <p>Makina, PLC otomasyon, 3D baskı, bilgi işlem, güvenlik ve yangın sistemlerinde gece gündüz adreste müdahale. Ücretsiz arıza tespiti.</p>
+        <p>Bilgisayar, laptop, makina, PLC otomasyon, 3D baskı, bilgi işlem, güvenlik ve yangın sistemlerinde gece gündüz adreste müdahale. Ücretsiz arıza tespiti.</p>
         <div class="hero-actions">
           <a class="btn white" href="${link("servis")}">${icon("wrench")} Servis Talebi</a>
           <a class="btn glass" href="tel:${SITE.phone}">${icon("phone")} Hemen Ara</a>
@@ -132,6 +132,10 @@
         <a class="card tile" href="${link("endustri")}"><span class="ico" style="background:#007aff">${icon("drafting-compass")}</span><strong>Makina Tasarım</strong><span class="d">2D/3D CAD, imalat resmi, revizyon</span></a>
         <a class="card tile" href="${link("endustri")}"><span class="ico" style="background:#636366">${icon("cog")}</span><strong>Makina Tamir & Servis</strong><span class="d">Mekanik, hidrolik, pnömatik arıza</span></a>
         <a class="card tile" href="${link("endustri")}"><span class="ico" style="background:#34c759">${icon("circuit-board")}</span><strong>PLC Otomasyon</strong><span class="d">Yazılım, HMI ve arıza tespit</span></a>
+        <a class="card tile" href="${link("servis")}"><span class="ico" style="background:#34c759">${icon("monitor-cog")}</span><strong>Bilgisayar Tamir & Bakım</strong><span class="d">Arıza tespiti, format, temizlik</span></a>
+        <a class="card tile" href="${link("servis")}"><span class="ico" style="background:#0a84ff">${icon("laptop")}</span><strong>Laptop Servisi</strong><span class="d">Ekran, klavye, menteşe, anakart</span></a>
+        <a class="card tile" href="${link("servis")}"><span class="ico" style="background:#a2845e">${icon("hard-drive")}</span><strong>Parça Değişimi</strong><span class="d">SSD, RAM, ekran, batarya, fan</span></a>
+        <a class="card tile" href="${link("servis")}"><span class="ico" style="background:#bf5af2">${icon("code-xml")}</span><strong>Yazılım Çözümleri</strong><span class="d">Kurulum, lisans, özel yazılım</span></a>
         <a class="card tile" href="${link("servis")}"><span class="ico" style="background:#5856d6">${icon("network")}</span><strong>Bilgi İşlem & Network</strong><span class="d">Ağ kurulumu, sunucu, servis</span></a>
         <a class="card tile" href="${link("guvenlik")}"><span class="ico" style="background:#ff3b30">${icon("cctv")}</span><strong>Kamera Sistemleri</strong><span class="d">Ev ve işyeri güvenlik kamerası</span></a>
         <a class="card tile" href="${link("guvenlik")}"><span class="ico" style="background:#af52de">${icon("siren")}</span><strong>Alarm Sistemleri</strong><span class="d">Kablosuz akıllı alarm kurulumu</span></a>
@@ -205,7 +209,7 @@
           <div class="list">
             ${row({ ico: "air-vent", color: "#ff3b30", title: "Klima bakımı", sub: "Filtre, gaz kontrolü, dezenfeksiyon", val: "₺900" })}
             ${row({ ico: "washing-machine", color: "#007aff", title: "Çamaşır makinesi", sub: "Kireç, filtre, kayış kontrolü", val: "₺750" })}
-            ${row({ ico: "laptop", color: "#34c759", title: "Bilgisayar bakımı", sub: "Toz temizliği, termal macun", val: "₺600" })}
+            ${row({ ico: "laptop", color: "#34c759", title: "Bilgisayar / laptop bakımı", sub: "Toz temizliği, termal macun, fan kontrolü", val: "₺600" })}
             ${row({ ico: "cctv", color: "#ff3b30", title: "Kamera sistemi bakımı", sub: "Lens, kayıt, disk kontrolü", val: "₺1.200" })}
             ${row({ ico: "network", color: "#5856d6", title: "Network & sunucu bakımı", sub: "Switch, modem, kablolama, yedekleme", val: "₺1.500" })}
             ${row({ ico: "flame", color: "#ff6a00", title: "Yangın sistemi bakımı", sub: "Dedektör testi, panel kontrolü, rapor", val: "Keşfe göre" })}
@@ -386,7 +390,7 @@
             <div class="list">
               ${field("Ad Soyad", `<input name="ad" autocomplete="name" required>`)}
               ${field("Telefon", `<input name="tel" type="tel" autocomplete="tel" required>`)}
-              ${field("Konu", select("konu", ["Teknik Servis", "Makina Tasarım", "Makina Tamir & Servis", "PLC Otomasyon / Arıza", "3D Modelleme / Baskı", "Bilgi İşlem & Network", "Kamera / Alarm", "Yangın Algılama", "2. El Alım / Satış", "Özel Direksiyon Eğitimi", "Diğer"]))}
+              ${field("Konu", select("konu", ["Teknik Servis", "Bilgisayar / Laptop Servis", "Parça Değişimi", "Yazılım Çözümleri", "Makina Tasarım", "Makina Tamir & Servis", "PLC Otomasyon / Arıza", "3D Modelleme / Baskı", "Bilgi İşlem & Network", "Kamera / Alarm", "Yangın Algılama", "2. El Alım / Satış", "Özel Direksiyon Eğitimi", "Diğer"]))}
             </div>
             <div class="list mt"><div class="field area"><label>Mesaj</label><textarea name="mesaj" required></textarea></div></div>
             <button class="btn block mt">${icon("message-circle")} Gönder</button>
@@ -426,7 +430,7 @@
     return `
       <form class="form mt" data-form="sat">
         <div class="list">
-          ${field("Cihaz", select("cihaz", ["Telefon", "Tablet", "Bilgisayar", "TV", "Beyaz Eşya", "Kamera Sistemi", "Diğer"]))}
+          ${field("Cihaz", select("cihaz", ["Telefon", "Tablet", "Bilgisayar", "Laptop", "TV", "Beyaz Eşya", "Kamera Sistemi", "Diğer"]))}
           ${field("Marka/Model", `<input name="model" placeholder="Örn. iPhone 12" required>`)}
           ${field("Durum", select("durum", ["Yeni Gibi", "Çok İyi", "İyi", "Arızalı"]))}
           ${field("Beklenti", `<input name="fiyat" inputmode="numeric" placeholder="₺ (isteğe bağlı)">`)}
