@@ -9,6 +9,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="DeniseTech Bilişim Hizmetleri: teknik servis ve bakım, 2. el alım satım, kamera ve alarm sistemleri.">
   <title>DeniseTech Bilişim</title>
+  <script>
+    // Kayıtlı görünüm/tema tercihini sayfa çizilmeden uygula
+    try {
+      var p = JSON.parse(localStorage.getItem("dt-prefs") || "{}"), r = document.documentElement;
+      if (p.theme === "light" || p.theme === "dark") r.dataset.theme = p.theme;
+      if (p.view === "mobile" || p.view === "desktop") r.dataset.view = p.view;
+      if (p.view === "desktop" && Math.min(screen.width, screen.height) < 1000)
+        document.querySelector('meta[name="viewport"]').setAttribute("content", "width=1180");
+    } catch (e) {}
+  </script>
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">

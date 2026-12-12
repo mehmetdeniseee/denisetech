@@ -18,6 +18,36 @@
 
   const state = { shopMode: "buy", shopCat: "all", shopQuery: "" };
 
+  // ---------- Görünüm & tema tercihleri ----------
+  const PREF_KEY = "dt-prefs";
+  const VIEWPORT_DEFAULT = "width=device-width, initial-scale=1, viewport-fit=cover";
+  const loadPrefs = () => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { return {}; } };
+  let prefs = loadPrefs();
+  function applyPrefs() {
+    const r = document.documentElement;
+    if (prefs.theme === "light" || prefs.theme === "dark") r.dataset.theme = prefs.theme; else delete r.dataset.theme;
+    if (prefs.view === "mobile" || prefs.view === "desktop") r.dataset.view = prefs.view; else delete r.dataset.view;
+    const vp = document.querySelector('meta[name="viewport"]');
+    const narrow = Math.min(screen.width, screen.height) < 1000;
+    vp.setAttribute("content", prefs.view === "desktop" && narrow ? "width=1180" : VIEWPORT_DEFAULT);
+  }
+  function setPref(k, v) {
+    prefs[k] = v;
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    applyPrefs();
+  }
+  const viewIcon = () => ({ mobile: "smartphone", desktop: "monitor" }[prefs.view] || "monitor-smartphone");
+  const themeIcon = () => ({ light: "sun", dark: "moon" }[prefs.theme] || "sun-moon");
+  const seg = (k, opts) => `<div class="segment">${opts.map(([v, ic, t]) =>
+    `<button type="button" data-action="pref" data-k="${k}" data-v="${v}" class="${(prefs[k] || "auto") === v ? "on" : ""}">${icon(ic)} ${t}</button>`).join("")}</div>`;
+  const prefsPanel = () => `
+    <div class="list">
+      <div class="pref-row"><span>${icon("monitor-smartphone")} Görünüm</span>${seg("view", [["auto", "monitor-smartphone", "Otomatik"], ["mobile", "smartphone", "Mobil"], ["desktop", "monitor", "Masaüstü"]])}</div>
+      <div class="pref-row"><span>${icon("sun-moon")} Tema</span>${seg("theme", [["auto", "sun-moon", "Otomatik"], ["light", "sun", "Açık"], ["dark", "moon", "Koyu"]])}</div>
+    </div>
+    <p class="pref-note">Otomatik: cihazınızın ekranına ve açık/koyu mod ayarına göre seçilir. Tercihiniz bu cihazda hatırlanır.</p>`;
+  const openPrefs = () => sheet.open("Görünüm ve Tema", prefsPanel());
+
   // ---------- Ortak parçalar ----------
   const field = (label, input) => `<div class="field"><label>${label}</label>${input}</div>`;
   const select = (name, opts) => `<select name="${name}" required><option value="" disabled selected>Seçin</option>${opts.map((o) => `<option>${o}</option>`).join("")}</select>`;
@@ -39,6 +69,10 @@
       <div class="home-head">
         <img class="home-logo" src="img/logo.svg" alt="DeniseTech logo" width="64" height="64">
         <div><h1 class="large-title">Denise<span class="accent">Tech</span></h1><p class="home-tag">Bilişim Hizmetleri</p></div>
+        <div class="head-actions">
+          <button class="round-btn" data-action="prefs" aria-label="Görünüm: mobil / masaüstü">${icon(viewIcon())}</button>
+          <button class="round-btn" data-action="prefs" aria-label="Tema: açık / koyu">${icon(themeIcon())}</button>
+        </div>
       </div>
       <p class="subtitle">Makina, otomasyon, 3D modelleme & baskı, bilgi işlem, güvenlik, yangın sistemleri ve özel direksiyon eğitimi. Yerinde 7/24 servis.</p>
       <div class="quick">
@@ -80,14 +114,11 @@
         <a class="card tile" href="#guvenlik"><span class="ico" style="background:#af52de">${icon("siren")}</span><strong>Alarm Sistemleri</strong><span class="d">Kablosuz akıllı alarm kurulumu</span></a>
         <a class="card tile" href="#guvenlik"><span class="ico" style="background:#ff6a00">${icon("flame")}</span><strong>Yangın Algılama</strong><span class="d">Panel, dedektör, test ve bakım</span></a>
         <a class="card tile" href="#ikinci-el"><span class="ico" style="background:#30b0c7">${icon("recycle")}</span><strong>2. El Alım Satım</strong><span class="d">Garantili, test edilmiş cihazlar</span></a>
-        <a class="card tile" href="#servis"><span class="ico" style="background:#a2845e">${icon("settings")}</span><strong>3D Modelleme & Baskı</strong><span class="d">Tasarım, prototip, yedek parça</span></a>
+        <a class="card tile" href="#servis"><span class="ico" style="background:#30b0c7">${icon("printer")}</span><strong>3D Modelleme & Baskı</strong><span class="d">Tasarım, prototip, yedek parça</span></a>
+        <a class="card tile" href="#direksiyon"><span class="ico" style="background:#ff2d55">${icon("steering-wheel")}</span><strong>Özel Direksiyon Eğitimi</strong><span class="d">Birebir eğitmen, esnek saatler</span></a>
+        <a class="card tile" href="#servis"><span class="ico" style="background:#a2845e">${icon("settings")}</span><strong>Periyodik Bakım</strong><span class="d">Planlı bakım sözleşmeleri</span></a>
       </div>
 
-      <a class="card promo mt" href="#direksiyon">
-        <span class="ico-lg" style="background:#ff2d55">${icon("steering-wheel")}</span>
-        <span class="grow"><strong>Özel Direksiyon Eğitimi</strong><small>Birebir eğitmen, esnek saatler, manuel & otomatik araç</small></span>
-        <span class="chev">${icon("chevron-right")}</span>
-      </a>
 
       <h2 class="section-title">Vitrindekiler <a href="#ikinci-el">Tümü</a></h2>
       <div class="grid products">${PRODUCTS.slice(0, 4).map(productCard).join("")}</div>
@@ -305,6 +336,8 @@
         ${row({ ico: "phone", color: "#34c759", title: "Ara", val: SITE.phoneText, href: `tel:${SITE.phone}` })}
         ${row({ ico: "message-circle", color: "#25d366", title: "WhatsApp", val: "Mesaj gönder", href: wa("Merhaba, bilgi almak istiyorum.") })}
       </div>
+      <p class="group-label">Görünüm ve tema</p>
+      ${prefsPanel()}
       <div class="about card mt">
         <img src="img/logo.svg" alt="" width="56" height="56">
         <div><strong>DeniseTech Bilişim Hizmetleri</strong><small>Yerinde 7/24 servis</small></div>
@@ -467,7 +500,15 @@
     const a = e.target.closest("[data-action]");
     if (!a) return;
     const act = a.dataset.action;
-    if (act === "mode") { state.shopMode = a.dataset.mode; render(); }
+    if (act === "prefs") openPrefs();
+    else if (act === "pref") {
+      setPref(a.dataset.k, a.dataset.v);
+      const inSheet = !$("#sheetBackdrop").hidden;
+      const y = scrollY; render(); window.scrollTo(0, y);
+      if (inSheet) $("#sheetBody").innerHTML = prefsPanel();
+      toast(a.dataset.k === "theme" ? `Tema: ${a.textContent.trim()}` : `Görünüm: ${a.textContent.trim()}`);
+    }
+    else if (act === "mode") { state.shopMode = a.dataset.mode; render(); }
     else if (act === "cat") { state.shopCat = a.dataset.cat; render(); }
     else if (act === "sell") sheet.open("Cihazını Sat", sellForm());
     else if (act === "survey") surveyForm(a.dataset.pkg);
@@ -549,6 +590,7 @@
   window.addEventListener("scroll", () => $("#topbar").classList.toggle("scrolled", scrollY > 30), { passive: true });
   window.addEventListener("hashchange", render);
 
+  applyPrefs();
   buildNav();
   render();
 })();
