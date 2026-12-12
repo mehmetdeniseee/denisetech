@@ -1,0 +1,56 @@
+[
+  {
+    "id": "b1",
+    "ico": "air-vent",
+    "color": "#ff3b30",
+    "title": "Klima bakımı",
+    "sub": "Filtre, gaz kontrolü, dezenfeksiyon",
+    "price": "₺900",
+    "gizli": false
+  },
+  {
+    "id": "b2",
+    "ico": "washing-machine",
+    "color": "#007aff",
+    "title": "Çamaşır makinesi",
+    "sub": "Kireç, filtre, kayış kontrolü",
+    "price": "₺750",
+    "gizli": false
+  },
+  {
+    "id": "b3",
+    "ico": "laptop",
+    "color": "#34c759",
+    "title": "Bilgisayar / laptop bakımı",
+    "sub": "Toz temizliği, termal macun, fan kontrolü",
+    "price": "₺600",
+    "gizli": false
+  },
+  {
+    "id": "b4",
+    "ico": "cctv",
+    "color": "#ff3b30",
+    "title": "Kamera sistemi bakımı",
+    "sub": "Lens, kayıt, disk kontrolü",
+    "price": "₺1.200",
+    "gizli": false
+  },
+  {
+    "id": "b5",
+    "ico": "network",
+    "color": "#5856d6",
+    "title": "Network & sunucu bakımı",
+    "sub": "Switch, modem, kablolama, yedekleme",
+    "price": "₺1.500",
+    "gizli": false
+  },
+  {
+    "id": "b6",
+    "ico": "flame",
+    "color": "#ff6a00",
+    "title": "Yangın sistemi bakımı",
+    "sub": "Dedektör testi, panel kontrolü, rapor",
+    "price": "Keşfe göre",
+    "gizli": false
+  }
+]

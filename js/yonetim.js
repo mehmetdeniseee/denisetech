@@ -56,7 +56,7 @@
     document.querySelectorAll("[data-icon]").forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
     if (store.get(K_OTURUM, true) !== "1") return goster("v-sifre");
     if (!store.get(K_ANAHTAR)) return goster("v-anahtar");
-    goster("v-liste"); yukle(); paketYukle();
+    goster("v-liste"); yukle(); paketYukle(); bakimYukle();
   }
 
   $("#f-sifre").addEventListener("submit", async (e) => {
@@ -85,7 +85,7 @@
     if (!confirm("Bu cihazdaki GitHub anahtarı silinsin mi? Tekrar kayıt yapmak için yeni anahtar girmeniz gerekir.")) return;
     store.del(K_ANAHTAR); goster("v-anahtar");
   });
-  $("#b-yenile").addEventListener("click", () => { yukle(); paketYukle(); });
+  $("#b-yenile").addEventListener("click", () => { yukle(); paketYukle(); bakimYukle(); });
 
   async function yukle() {
     $("#liste-bilgi").textContent = "Yükleniyor…";
@@ -264,6 +264,7 @@
     document.querySelectorAll("#sekmeler button").forEach((x) => x.classList.toggle("on", x === b));
     $("#sekme-cihaz").hidden = b.dataset.sekme !== "cihaz";
     $("#sekme-paket").hidden = b.dataset.sekme !== "paket";
+    $("#sekme-bakim").hidden = b.dataset.sekme !== "bakim";
   });
   async function paketYukle() {
     $("#paket-bilgi").textContent = "Yükleniyor…";
@@ -334,6 +335,83 @@
   $("#b-paket-sil").addEventListener("click", async () => {
     if (!pDuz || !confirm(`“${pDuz.title}” paketi silinsin mi? (Geçici kaldırmak için “Sitede gizle” kullanabilirsiniz.)`)) return;
     try { busy("Siliniyor…"); await paketYukle(); await paketYaz("Paket silindi: " + pDuz.title, paketler.filter((x) => x.id !== pDuz.id)); busy(); toast("Silindi"); paketListele(); goster("v-liste"); }
+    catch (err) { busy(); alert("Silinemedi. " + hataMetni(err)); }
+  });
+
+  // ---------- Bakım fiyatları ----------
+  const BDOSYA = "data/bakim.json";
+  const IKONLAR = [["air-vent", "Klima", "#ff3b30"], ["washing-machine", "Çamaşır / Bulaşık", "#007aff"], ["refrigerator", "Buzdolabı", "#5ac8fa"],
+    ["laptop", "Bilgisayar", "#34c759"], ["smartphone", "Telefon", "#ff9500"], ["tv", "TV", "#af52de"], ["cctv", "Kamera", "#ff3b30"],
+    ["siren", "Alarm", "#af52de"], ["flame", "Yangın", "#ff6a00"], ["network", "Network", "#5856d6"], ["cog", "Makina", "#8e8e93"], ["wrench", "Genel servis", "#ff9500"]];
+  $("#k-ikon").innerHTML = IKONLAR.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+  let bakimlar = [], bSha = null, bDuz = null;
+  async function bakimYukle() {
+    $("#bakim-bilgi").textContent = "Yükleniyor…";
+    try { const j = await gh(BDOSYA); bSha = j.sha; bakimlar = JSON.parse(b64Oku(j.content)); if (!Array.isArray(bakimlar)) bakimlar = []; }
+    catch (e) { if (e.status === 404) { bakimlar = []; bSha = null; } else { $("#bakim-bilgi").textContent = hataMetni(e); return; } }
+    bakimListele();
+  }
+  function bakimListele() {
+    $("#bakim-bilgi").textContent = `${bakimlar.length} kalem · ${bakimlar.filter((b) => !b.gizli).length} sitede`;
+    $("#bakim-liste").innerHTML = bakimlar.length ? bakimlar.map((b, i) => `
+      <div class="card admin-item pkg-item">
+        <span class="sira">
+          <button type="button" data-b="yukari" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Yukarı taşı">▲</button>
+          <button type="button" data-b="asagi" data-i="${i}" ${i === bakimlar.length - 1 ? "disabled" : ""} aria-label="Aşağı taşı">▼</button>
+        </span>
+        <span class="bk-ico" style="background:${esc(b.color || "#8e8e93")}">${icon(b.ico || "wrench")}</span>
+        <button type="button" class="ai-info pkg-ac" data-b="ac" data-i="${i}"><b>${esc(b.title)}</b>
+          <small>${esc(b.price || "Fiyat yok")}${b.sub ? " · " + esc(b.sub) : ""}</small>
+          ${b.gizli ? `<span class="ai-tags"><i class="t hid">${icon("eye-off")} Gizli</i></span>` : ""}</button>
+        <span class="chev">${icon("pencil")}</span>
+      </div>`).join("") : `<div class="card pad"><p class="muted" style="margin:0">Henüz kalem yok.</p></div>`;
+  }
+  async function bakimYaz(mesaj, yeni) {
+    const govde = { message: mesaj, content: b64Yaz(JSON.stringify(yeni, null, 2) + "\n"), branch: BRANCH };
+    if (bSha) govde.sha = bSha;
+    const j = await gh(BDOSYA, { method: "PUT", body: govde });
+    bSha = j.content.sha; bakimlar = yeni;
+  }
+  $("#bakim-liste").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-b]"); if (!b) return;
+    const i = Number(b.dataset.i);
+    if (b.dataset.b === "ac") return bakimAc(bakimlar[i]);
+    const j = b.dataset.b === "yukari" ? i - 1 : i + 1;
+    if (j < 0 || j >= bakimlar.length) return;
+    const yeni = bakimlar.slice(); [yeni[i], yeni[j]] = [yeni[j], yeni[i]];
+    try { busy("Sıra kaydediliyor…"); await bakimYaz("Bakım fiyatları sırası değişti", yeni); busy(); bakimListele(); toast("Sıra kaydedildi"); }
+    catch (err) { busy(); alert("Kaydedilemedi. " + hataMetni(err)); bakimYukle(); }
+  });
+  $("#b-yeni-bakim").addEventListener("click", () => bakimAc(null));
+  $("#b-bakim-geri").addEventListener("click", () => goster("v-liste"));
+  function bakimAc(b) {
+    bDuz = b || null;
+    $("#bakim-baslik").textContent = b ? "Kalemi Düzenle" : "Yeni Kalem";
+    $("#k-ad").value = b ? b.title : ""; $("#k-fiyat").value = b ? b.price || "" : ""; $("#k-alt").value = b ? b.sub || "" : "";
+    $("#k-ikon").value = b && IKONLAR.some((x) => x[0] === b.ico) ? b.ico : "wrench";
+    $("#k-gizli").checked = !!(b && b.gizli);
+    $("#b-bakim-sil").hidden = !b;
+    goster("v-bakim");
+  }
+  $("#f-bakim").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ad = $("#k-ad").value.trim(); if (!ad) return toast("Hizmet adını yazın");
+    try {
+      busy("Kaydediliyor…");
+      await bakimYukle();
+      const id = bDuz ? bDuz.id : "b" + Date.now().toString(36);
+      const eski = bakimlar.find((x) => x.id === id);
+      const ik = IKONLAR.find((x) => x[0] === $("#k-ikon").value) || IKONLAR[IKONLAR.length - 1];
+      const kayit = Object.assign({}, eski || {}, { id, title: ad, price: $("#k-fiyat").value.trim(), sub: $("#k-alt").value.trim(),
+        ico: ik[0], color: eski && eski.ico === ik[0] && eski.color ? eski.color : ik[2], gizli: $("#k-gizli").checked });
+      const yeni = eski ? bakimlar.map((x) => (x.id === id ? kayit : x)) : bakimlar.concat([kayit]);
+      await bakimYaz((eski ? "Bakım fiyatı güncellendi: " : "Bakım kalemi eklendi: ") + ad, yeni);
+      busy(); toast("Kaydedildi · sitede 1–2 dk içinde görünür"); bakimListele(); goster("v-liste");
+    } catch (err) { busy(); alert("Kaydedilemedi. " + hataMetni(err)); }
+  });
+  $("#b-bakim-sil").addEventListener("click", async () => {
+    if (!bDuz || !confirm(`“${bDuz.title}” silinsin mi? (Geçici kaldırmak için “Sitede gizle” kullanabilirsiniz.)`)) return;
+    try { busy("Siliniyor…"); await bakimYukle(); await bakimYaz("Bakım kalemi silindi: " + bDuz.title, bakimlar.filter((x) => x.id !== bDuz.id)); busy(); toast("Silindi"); bakimListele(); goster("v-liste"); }
     catch (err) { busy(); alert("Silinemedi. " + hataMetni(err)); }
   });
 

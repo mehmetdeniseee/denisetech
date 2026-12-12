@@ -69,6 +69,7 @@
       <div class="segment admin-seg" id="sekmeler">
         <button type="button" data-sekme="cihaz" class="on">2. El Cihazlar</button>
         <button type="button" data-sekme="paket">Güvenlik Paketleri</button>
+        <button type="button" data-sekme="bakim">Bakım Fiyatları</button>
       </div>
       <div id="sekme-cihaz">
         <div class="title-row">
@@ -84,6 +85,14 @@
         </div>
         <p class="form-foot">Sıra, sitedeki sıradır; ▲▼ ile değiştirin. Pakete dokunarak fiyat ve maddeleri düzenleyin.</p>
         <div class="admin-list" id="paket-liste"></div>
+      </div>
+      <div id="sekme-bakim" hidden>
+        <div class="title-row">
+          <p class="subtitle" id="bakim-bilgi">Yükleniyor…</p>
+          <button type="button" class="btn" id="b-yeni-bakim"><span data-icon="plus"></span> Yeni Kalem</button>
+        </div>
+        <p class="form-foot">Servis sayfasındaki “Bakım paketleri” listesi. ▲▼ ile sırayı değiştirin, dokunarak fiyatı düzenleyin.</p>
+        <div class="admin-list" id="bakim-liste"></div>
       </div>
       <div class="list mt">
         <button type="button" class="row has-ico" id="b-yenile"><span class="ico" style="background:#007aff"><span data-icon="refresh-cw"></span></span><span class="grow">Listeyi yenile</span></button>
@@ -158,6 +167,26 @@
         </div>
         <button class="btn block mt"><span data-icon="check"></span> Kaydet ve Yayınla</button>
         <button type="button" class="btn danger block mt" id="b-paket-sil" hidden><span data-icon="trash-2"></span> Paketi Sil</button>
+        <p class="form-foot">Kaydettikten sonra değişikliğin sitede görünmesi 1–2 dakika sürebilir.</p>
+      </form>
+    </section>
+    <!-- 6. Bakım fiyatı formu -->
+    <section id="v-bakim" class="admin-view" hidden>
+      <button type="button" class="back-link" id="b-bakim-geri"><span data-icon="chevron-left"></span> Bakım Fiyatları</button>
+      <h1 class="large-title" id="bakim-baslik">Yeni Kalem</h1>
+      <form id="f-bakim" class="form" autocomplete="off">
+        <div class="list">
+          <div class="field"><label for="k-ad">Hizmet adı *</label><input id="k-ad" required placeholder="Örn. Klima bakımı"></div>
+          <div class="field"><label for="k-fiyat">Fiyat</label><input id="k-fiyat" placeholder="Örn. ₺900 · Keşfe göre"></div>
+          <div class="field"><label for="k-alt">Açıklama</label><input id="k-alt" placeholder="Örn. Filtre, gaz kontrolü"></div>
+          <div class="field"><label for="k-ikon">Simge</label><select id="k-ikon"></select></div>
+        </div>
+        <p class="group-label">Görünüm</p>
+        <div class="list">
+          <label class="row toggle-row"><span class="grow">Sitede gizle<small>Sadece burada görünür</small></span><input type="checkbox" id="k-gizli" class="switch"></label>
+        </div>
+        <button class="btn block mt"><span data-icon="check"></span> Kaydet ve Yayınla</button>
+        <button type="button" class="btn danger block mt" id="b-bakim-sil" hidden><span data-icon="trash-2"></span> Kalemi Sil</button>
         <p class="form-foot">Kaydettikten sonra değişikliğin sitede görünmesi 1–2 dakika sürebilir.</p>
       </form>
     </section>

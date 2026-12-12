@@ -20,4 +20,4 @@ node tools/sayfalari-olustur.js
 Sitedeki logoya dokunun → `yonetim/` sayfası (şifre: 123456, `js/yonetim.js` içinde SHA-256 özeti olarak).
 İlk girişte o cihaza bir kez GitHub anahtarı (fine-grained token, yalnızca bu depo, *Contents: Read and write*) girilir.
 Eklenen cihazlar `data/urunler.json`'a, fotoğraflar `img/urunler/` klasörüne kaydedilir; site bu dosyayı okur.
-Aynı sayfada **Güvenlik Paketleri** sekmesi: paket adı, fiyat yazısı, maddeler, öne çıkarma, gizleme ve sıra (`data/paketler.json`).
+Aynı sayfada **Güvenlik Paketleri** (`data/paketler.json`) ve **Bakım Fiyatları** (`data/bakim.json`) sekmeleri: ad, fiyat, açıklama/maddeler, gizleme ve sıra.

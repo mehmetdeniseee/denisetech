@@ -95,6 +95,17 @@ window.SECURITY_PACKAGES = [
     items: ["Adresli / konvansiyonel yangın paneli", "Duman, ısı ve gaz dedektörleri", "Yangın ihbar butonu ve flaşörlü siren", "Periyodik test, bakım ve raporlama"] },
 ];
 
+// Servis sayfasındaki bakım fiyatları artık data/bakim.json'da (logoya dokun → yönetim → Bakım Fiyatları).
+// Aşağıdaki liste yalnızca o dosya okunamazsa yedek olarak kullanılır.
+window.MAINTENANCE = [
+  { id: "b1", ico: "air-vent", color: "#ff3b30", title: "Klima bakımı", sub: "Filtre, gaz kontrolü, dezenfeksiyon", price: "₺900" },
+  { id: "b2", ico: "washing-machine", color: "#007aff", title: "Çamaşır makinesi", sub: "Kireç, filtre, kayış kontrolü", price: "₺750" },
+  { id: "b3", ico: "laptop", color: "#34c759", title: "Bilgisayar / laptop bakımı", sub: "Toz temizliği, termal macun, fan kontrolü", price: "₺600" },
+  { id: "b4", ico: "cctv", color: "#ff3b30", title: "Kamera sistemi bakımı", sub: "Lens, kayıt, disk kontrolü", price: "₺1.200" },
+  { id: "b5", ico: "network", color: "#5856d6", title: "Network & sunucu bakımı", sub: "Switch, modem, kablolama, yedekleme", price: "₺1.500" },
+  { id: "b6", ico: "flame", color: "#ff6a00", title: "Yangın sistemi bakımı", sub: "Dedektör testi, panel kontrolü, rapor", price: "Keşfe göre" },
+];
+
 window.REVIEWS = [
   { name: "Ayşe K.", text: "Çamaşır makinemi aynı gün tamir ettiler, çok ilgililer.", stars: 5 },
   { name: "Mehmet T.", text: "İşyerime 8 kamera kuruldu, telefondan sorunsuz izliyorum.", stars: 5 },

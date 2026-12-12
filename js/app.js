@@ -207,12 +207,7 @@
           </form>
           <h2 class="section-title">Bakım paketleri</h2>
           <div class="list">
-            ${row({ ico: "air-vent", color: "#ff3b30", title: "Klima bakımı", sub: "Filtre, gaz kontrolü, dezenfeksiyon", val: "₺900" })}
-            ${row({ ico: "washing-machine", color: "#007aff", title: "Çamaşır makinesi", sub: "Kireç, filtre, kayış kontrolü", val: "₺750" })}
-            ${row({ ico: "laptop", color: "#34c759", title: "Bilgisayar / laptop bakımı", sub: "Toz temizliği, termal macun, fan kontrolü", val: "₺600" })}
-            ${row({ ico: "cctv", color: "#ff3b30", title: "Kamera sistemi bakımı", sub: "Lens, kayıt, disk kontrolü", val: "₺1.200" })}
-            ${row({ ico: "network", color: "#5856d6", title: "Network & sunucu bakımı", sub: "Switch, modem, kablolama, yedekleme", val: "₺1.500" })}
-            ${row({ ico: "flame", color: "#ff6a00", title: "Yangın sistemi bakımı", sub: "Dedektör testi, panel kontrolü, rapor", val: "Keşfe göre" })}
+            ${(window.MAINTENANCE || []).filter((b) => !b.gizli).map((b) => row({ ico: b.ico || "wrench", color: b.color || "#8e8e93", title: esc(b.title), sub: esc(b.sub || ""), val: esc(b.price || "") })).join("")}
           </div>
         </div>
       </div>`,
@@ -406,6 +401,14 @@
   const pColor = (p) => p.color || CAT_COLOR[p.cat] || "#8e8e93";
   const price = (p) => (Number(p.price) ? tl(Number(p.price)) : "Fiyat sorunuz");
   const visibleProducts = () => (window.PRODUCTS || []).filter((p) => !p.gizli).sort((a, b) => (a.satildi ? 1 : 0) - (b.satildi ? 1 : 0));
+  // Bakım fiyatları: data/bakim.json (yönetim sayfasından düzenlenir)
+  fetch("data/bakim.json?t=" + Date.now(), { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((list) => {
+      if (!Array.isArray(list)) return;
+      window.MAINTENANCE = list;
+      if (currentId() === "servis") { const y = scrollY; render(); window.scrollTo(0, y); }
+    }).catch(() => {});
   // Güvenlik paketleri: data/paketler.json (yönetim sayfasından düzenlenir)
   fetch("data/paketler.json?t=" + Date.now(), { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))

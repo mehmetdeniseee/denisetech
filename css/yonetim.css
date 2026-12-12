@@ -77,3 +77,7 @@
 .sira { display: flex; flex-direction: column; gap: 4px; flex: none; }
 .sira button { width: 34px; height: 30px; border: 0; border-radius: 8px; background: var(--bg-3); color: var(--text); font-size: 12px; cursor: pointer; }
 .sira button:disabled { opacity: .3; cursor: default; }
+
+#sekme-bakim[hidden] { display: none; }
+.admin-seg button { font-size: 13px; padding: 7px 4px; }
+.bk-ico { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-size: 18px; flex: none; }
