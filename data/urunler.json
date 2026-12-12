@@ -27,7 +27,7 @@
     "cat": "tv",
     "icon": "tv",
     "color": "#af52de",
-    "title": "Samsung 55\" 4K Smart TV",
+    "title": "Samsung 43\" 4K Smart TV",
     "cond": "İyi",
     "price": 12500,
     "warranty": "6 ay garanti",
@@ -36,7 +36,8 @@
     "resimler": [],
     "satildi": false,
     "gizli": false,
-    "eklenme": "2026-01-01"
+    "eklenme": "2026-01-01",
+    "guncelleme": "2026-12-12T18:50"
   },
   {
     "id": "6",
